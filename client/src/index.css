@@ -1,0 +1,141 @@
+@import 'quill/dist/quill.snow.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #fafaf9;
+    color: #0f172a;
+  }
+  h1, h2, h3, h4 {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  }
+}
+
+/* Polished rich text rendering for post articles */
+.prose-niche {
+  color: #334155;
+  line-height: 1.75;
+  font-size: 1rem;
+}
+.prose-niche h1,
+.prose-niche h2,
+.prose-niche h3 {
+  color: #0f172a;
+  font-weight: 700;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+  line-height: 1.3;
+}
+.prose-niche h2 {
+  font-size: 1.375rem;
+}
+.prose-niche h3 {
+  font-size: 1.15rem;
+}
+.prose-niche p {
+  margin-bottom: 1rem;
+}
+.prose-niche ul,
+.prose-niche ol {
+  margin: 0.75rem 0 1.25rem 1.5rem;
+}
+.prose-niche ul {
+  list-style-type: disc;
+}
+.prose-niche ol {
+  list-style-type: decimal;
+}
+.prose-niche li {
+  margin-bottom: 0.4rem;
+}
+.prose-niche blockquote {
+  border-left: 3px solid #4f46e5;
+  background-color: #eef2ff;
+  padding: 0.85rem 1.1rem;
+  border-radius: 0 0.5rem 0.5rem 0;
+  color: #312e81;
+  font-style: italic;
+  margin: 1.25rem 0;
+}
+.prose-niche blockquote p:last-child {
+  margin-bottom: 0;
+}
+.prose-niche code {
+  background-color: #f1f5f9;
+  color: #be185d;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.3rem;
+  font-size: 0.875em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.prose-niche pre {
+  background-color: #0f172a;
+  color: #e2e8f0;
+  padding: 1rem 1.25rem;
+  border-radius: 0.75rem;
+  overflow-x: auto;
+  margin: 1.25rem 0;
+}
+.prose-niche pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+.prose-niche a {
+  color: #4338ca;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.prose-niche img {
+  border-radius: 0.75rem;
+  margin: 1.25rem 0;
+  max-width: 100%;
+}
+
+/* Custom Quill editor theme overrides */
+.niche-quill .ql-toolbar.ql-snow {
+  border: 1px solid #e2e8f0;
+  border-bottom: none;
+  border-radius: 0.75rem 0.75rem 0 0;
+  background: #f8fafc;
+  padding: 0.5rem 0.75rem;
+}
+.niche-quill .ql-container.ql-snow {
+  border: 1px solid #e2e8f0;
+  border-radius: 0 0 0.75rem 0.75rem;
+  background: #ffffff;
+  min-height: 200px;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.95rem;
+}
+.niche-quill .ql-editor {
+  min-height: 200px;
+  line-height: 1.65;
+}
+.niche-quill .ql-editor.ql-blank::before {
+  color: #94a3b8;
+  font-style: normal;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}

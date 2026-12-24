@@ -1,0 +1,242 @@
+{
+  "info": {
+    "name": "NicheLink API Collection",
+    "description": "Import this collection into Postman to test NicheLink Auth, RBAC, Tribes, Posts, Nested Comments, Messaging, Projects, Subscriptions, and Admin routes.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "communityId", "value": "", "type": "string" },
+    { "key": "postId", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET Health Check",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "POST Register FreeMember",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jordan Remote\",\n  \"email\": \"jordan@example.com\",\n  \"password\": \"Pass@123\",\n  \"headline\": \"Frontend Engineer\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "POST Login (Admin — saves token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) pm.collectionVariables.set('token', json.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@nichelink.io\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "POST Login (ProMember — Maya)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) pm.collectionVariables.set('token', json.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"maya@nichelink.io\",\n  \"password\": \"Demo@123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "POST Login (FreeMember — Alex)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) pm.collectionVariables.set('token', json.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alex@nichelink.io\",\n  \"password\": \"Demo@123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "GET Me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tribes (Communities)",
+      "item": [
+        {
+          "name": "GET All Tribes",
+          "request": { "method": "GET", "url": "{{baseUrl}}/communities" }
+        },
+        {
+          "name": "POST Create Tribe (Admin only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"AI Engineers\",\n  \"description\": \"LLM systems, evals, and RAG architectures for remote teams.\",\n  \"category\": \"Engineering\",\n  \"accentColor\": \"#6366f1\",\n  \"isProOnly\": false\n}"
+            },
+            "url": "{{baseUrl}}/communities"
+          }
+        },
+        {
+          "name": "POST Join Tribe",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/communities/{{communityId}}/join"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Posts & Comments",
+      "item": [
+        {
+          "name": "GET Feed Posts",
+          "request": { "method": "GET", "url": "{{baseUrl}}/posts?sort=newest&limit=10" }
+        },
+        {
+          "name": "POST Create Post (Pro/Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Testing NicheLink from Postman\",\n  \"content\": \"<p>Rich text <strong>content</strong> verified!</p>\",\n  \"communityId\": \"{{communityId}}\",\n  \"tags\": \"mern,api\"\n}"
+            },
+            "url": "{{baseUrl}}/posts"
+          }
+        },
+        {
+          "name": "GET Nested Comments",
+          "request": { "method": "GET", "url": "{{baseUrl}}/comments/post/{{postId}}" }
+        },
+        {
+          "name": "POST Add Comment (Pro/Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"postId\": \"{{postId}}\",\n  \"content\": \"Great write-up!\"\n}"
+            },
+            "url": "{{baseUrl}}/comments"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Messages & Projects",
+      "item": [
+        {
+          "name": "GET Conversations",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/messages/conversations"
+          }
+        },
+        {
+          "name": "GET Projects",
+          "request": { "method": "GET", "url": "{{baseUrl}}/projects" }
+        }
+      ]
+    },
+    {
+      "name": "Subscriptions & Admin",
+      "item": [
+        {
+          "name": "GET Subscription Status",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/subscriptions/status"
+          }
+        },
+        {
+          "name": "POST Create Checkout Session",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/subscriptions/create-checkout-session"
+          }
+        },
+        {
+          "name": "GET Admin Stats (Admin only)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/admin/stats"
+          }
+        }
+      ]
+    }
+  ]
+}

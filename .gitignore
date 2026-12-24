@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# production builds
+client/dist/
+client/build/
+
+# environment variables
+.env
+server/.env
+client/.env
+*.local
+
+# uploads (local dev fallback)
+server/uploads/*
+!server/uploads/.gitkeep
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

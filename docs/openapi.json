@@ -1,0 +1,410 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "NicheLink API",
+    "version": "1.0.0",
+    "description": "REST API for NicheLink — A Community Platform for Remote Workers (MERN + Socket.io + Stripe Sandbox)."
+  },
+  "servers": [
+    { "url": "http://localhost:5000/api", "description": "Local Development" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "tags": [
+    { "name": "Health", "description": "Service status & feature flags" },
+    { "name": "Auth", "description": "Registration, login, profile & member directory" },
+    { "name": "Communities", "description": "Niche Tribes management & membership" },
+    { "name": "Posts", "description": "Rich-text discussion CRUD & image uploads" },
+    { "name": "Comments", "description": "Nested threaded comments" },
+    { "name": "Messages", "description": "Direct messages & conversation history" },
+    { "name": "Projects", "description": "Project Match / collaboration board" },
+    { "name": "Subscriptions", "description": "Stripe Sandbox & Pro tier upgrades" },
+    { "name": "Admin", "description": "RBAC & platform analytics (Admin only)" }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": ["Health"],
+        "summary": "API health check and active Stripe/Cloudinary modes",
+        "responses": { "200": { "description": "Service healthy" } }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Register a new FreeMember account",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "email", "password"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "email": { "type": "string", "format": "email" },
+                  "password": { "type": "string", "minLength": 6 },
+                  "headline": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Created with JWT token" }, "409": { "description": "Email already registered" } }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Authenticate user and return JWT",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string" },
+                  "password": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Authenticated with JWT token" }, "401": { "description": "Invalid credentials" } }
+      }
+    },
+    "/auth/logout": {
+      "post": { "tags": ["Auth"], "summary": "Confirm logout", "responses": { "200": { "description": "Logged out" } } }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": ["Auth"],
+        "summary": "Get current authenticated user profile",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Current user profile" }, "401": { "description": "Unauthorized" } }
+      }
+    },
+    "/auth/profile": {
+      "put": {
+        "tags": ["Auth"],
+        "summary": "Update profile fields or upload avatar",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Updated user profile" } }
+      }
+    },
+    "/auth/members": {
+      "get": {
+        "tags": ["Auth"],
+        "summary": "List/search community members for DMs",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "search", "in": "query", "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Member directory list" } }
+      }
+    },
+    "/communities": {
+      "get": {
+        "tags": ["Communities"],
+        "summary": "List all Tribes with optional filters",
+        "parameters": [
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "category", "in": "query", "schema": { "type": "string" } },
+          { "name": "tier", "in": "query", "schema": { "type": "string", "enum": ["free", "pro"] } }
+        ],
+        "responses": { "200": { "description": "Tribes list" } }
+      },
+      "post": {
+        "tags": ["Communities"],
+        "summary": "Create a new Tribe (Admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "201": { "description": "Tribe created" }, "403": { "description": "Admin role required" } }
+      }
+    },
+    "/communities/{idOrSlug}": {
+      "get": {
+        "tags": ["Communities"],
+        "summary": "Get Tribe details by ObjectId or slug",
+        "parameters": [{ "name": "idOrSlug", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Tribe details" }, "404": { "description": "Not found" } }
+      }
+    },
+    "/communities/{id}": {
+      "put": {
+        "tags": ["Communities"],
+        "summary": "Update a Tribe (Admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Tribe updated" } }
+      },
+      "delete": {
+        "tags": ["Communities"],
+        "summary": "Delete a Tribe and cascade posts/comments (Admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Tribe deleted" } }
+      }
+    },
+    "/communities/{id}/join": {
+      "post": {
+        "tags": ["Communities"],
+        "summary": "Join a Tribe (Pro-only Tribes require ProMember or Admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Joined" }, "403": { "description": "PRO_REQUIRED" } }
+      }
+    },
+    "/communities/{id}/leave": {
+      "post": {
+        "tags": ["Communities"],
+        "summary": "Leave a Tribe",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Left" } }
+      }
+    },
+    "/posts": {
+      "get": {
+        "tags": ["Posts"],
+        "summary": "List posts with filtering, sorting, and pagination",
+        "parameters": [
+          { "name": "community", "in": "query", "schema": { "type": "string" } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["newest", "popular"] } },
+          { "name": "page", "in": "query", "schema": { "type": "integer" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Posts feed" }, "403": { "description": "PRO_REQUIRED for Pro Tribe" } }
+      },
+      "post": {
+        "tags": ["Posts"],
+        "summary": "Create rich-text post with optional cover image (Pro/Admin)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "201": { "description": "Post created" }, "403": { "description": "PRO_REQUIRED" } }
+      }
+    },
+    "/posts/upload-image": {
+      "post": {
+        "tags": ["Posts"],
+        "summary": "Upload inline image for Quill editor (Pro/Admin)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Returns image URL" } }
+      }
+    },
+    "/posts/{id}": {
+      "get": {
+        "tags": ["Posts"],
+        "summary": "Get single post (enforces Pro Tribe gate)",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Post details" }, "403": { "description": "PRO_REQUIRED" } }
+      },
+      "put": {
+        "tags": ["Posts"],
+        "summary": "Update post (Author or Admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Post updated" } }
+      },
+      "delete": {
+        "tags": ["Posts"],
+        "summary": "Delete post and cascade comments (Author or Admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Post deleted" } }
+      }
+    },
+    "/posts/{id}/like": {
+      "post": {
+        "tags": ["Posts"],
+        "summary": "Toggle like on a post",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Updated like count" } }
+      }
+    },
+    "/comments/post/{postId}": {
+      "get": {
+        "tags": ["Comments"],
+        "summary": "Get nested comment tree for a post (enforces Pro Tribe gate)",
+        "parameters": [{ "name": "postId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Nested comment tree" }, "403": { "description": "PRO_REQUIRED" } }
+      }
+    },
+    "/comments": {
+      "post": {
+        "tags": ["Comments"],
+        "summary": "Create top-level comment or nested reply (Pro/Admin)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "201": { "description": "Comment created" }, "403": { "description": "PRO_REQUIRED" } }
+      }
+    },
+    "/comments/{id}": {
+      "put": {
+        "tags": ["Comments"],
+        "summary": "Edit comment (Author or Admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Updated comment" } }
+      },
+      "delete": {
+        "tags": ["Comments"],
+        "summary": "Delete comment and nested replies (Author or Admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Deleted" } }
+      }
+    },
+    "/comments/{id}/like": {
+      "post": {
+        "tags": ["Comments"],
+        "summary": "Toggle like on a comment",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Updated like count" } }
+      }
+    },
+    "/messages/conversations": {
+      "get": {
+        "tags": ["Messages"],
+        "summary": "List user's conversations and unread counts",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Conversations list" } }
+      }
+    },
+    "/messages/conversation/{userId}": {
+      "get": {
+        "tags": ["Messages"],
+        "summary": "Get or create conversation and fetch history (Pro/Admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "userId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Conversation messages" }, "403": { "description": "PRO_REQUIRED" } }
+      }
+    },
+    "/messages": {
+      "post": {
+        "tags": ["Messages"],
+        "summary": "Send a message and broadcast via Socket.io (Pro/Admin)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "201": { "description": "Message sent" }, "403": { "description": "PRO_REQUIRED" } }
+      }
+    },
+    "/messages/read/{conversationId}": {
+      "put": {
+        "tags": ["Messages"],
+        "summary": "Mark incoming messages as read (Pro/Admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "conversationId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Marked read" } }
+      }
+    },
+    "/projects": {
+      "get": {
+        "tags": ["Projects"],
+        "summary": "List collaboration / Project Match listings",
+        "responses": { "200": { "description": "Project listings" } }
+      },
+      "post": {
+        "tags": ["Projects"],
+        "summary": "Create collaboration request (Pro/Admin)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "201": { "description": "Created" }, "403": { "description": "PRO_REQUIRED" } }
+      }
+    },
+    "/projects/{id}": {
+      "put": {
+        "tags": ["Projects"],
+        "summary": "Update or close listing (Owner or Admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Updated" } }
+      },
+      "delete": {
+        "tags": ["Projects"],
+        "summary": "Delete listing (Owner or Admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Deleted" } }
+      }
+    },
+    "/projects/{id}/apply": {
+      "post": {
+        "tags": ["Projects"],
+        "summary": "Apply to collaborate (Pro/Admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "201": { "description": "Applied" }, "403": { "description": "PRO_REQUIRED" } }
+      }
+    },
+    "/subscriptions/status": {
+      "get": {
+        "tags": ["Subscriptions"],
+        "summary": "Get current plan and Stripe mode",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Subscription status" } }
+      }
+    },
+    "/subscriptions/create-checkout-session": {
+      "post": {
+        "tags": ["Subscriptions"],
+        "summary": "Start Stripe Checkout (or built-in sandbox session)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Checkout URL" } }
+      }
+    },
+    "/subscriptions/verify-session": {
+      "post": {
+        "tags": ["Subscriptions"],
+        "summary": "Verify checkout completion and upgrade user to ProMember",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Upgraded user and refreshed JWT" } }
+      }
+    },
+    "/subscriptions/cancel": {
+      "post": {
+        "tags": ["Subscriptions"],
+        "summary": "Cancel Pro subscription and revert to FreeMember",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Canceled" } }
+      }
+    },
+    "/subscriptions/webhook": {
+      "post": {
+        "tags": ["Subscriptions"],
+        "summary": "Stripe webhook receiver (raw body signature verification)",
+        "responses": { "200": { "description": "Acknowledged" } }
+      }
+    },
+    "/admin/stats": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Platform metrics (Admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "KPI counts" }, "403": { "description": "Admin required" } }
+      }
+    },
+    "/admin/users": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "List all users (Admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Users list" } }
+      }
+    },
+    "/admin/users/{id}/role": {
+      "put": {
+        "tags": ["Admin"],
+        "summary": "Update a user's RBAC role (Admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Updated user" } }
+      }
+    }
+  }
+}
