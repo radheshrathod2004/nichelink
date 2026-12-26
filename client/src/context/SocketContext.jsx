@@ -3,7 +3,16 @@ import { io } from 'socket.io-client';
 import { useAuth } from './AuthContext';
 import api from '../api/axios';
 
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
+const rawSocketUrl = import.meta.env.VITE_SOCKET_URL || '';
+const isLocalHostPage =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+// Use same-origin Vite WebSocket proxy when previewing from a phone on the same Wi-Fi
+const SOCKET_URL =
+  import.meta.env.DEV && (!rawSocketUrl || (!isLocalHostPage && rawSocketUrl.includes('localhost')))
+    ? undefined
+    : rawSocketUrl || 'http://localhost:5000';
 
 const SocketContext = createContext(null);
 

@@ -4,6 +4,9 @@ Below is the relational schema modeled with **Mongoose references (`ObjectId`)**
 
 ```mermaid
 erDiagram
+    SECTOR_PORTAL ||--o{ COMMUNITY : groups
+    SECTOR_PORTAL ||--o{ PROJECT : lists
+    SECTOR_PORTAL ||--o{ USER : primary_sector
     USER ||--o{ POST : authors
     USER ||--o{ COMMENT : writes
     USER ||--o{ PROJECT : posts
@@ -17,6 +20,22 @@ erDiagram
     POST ||--o{ COMMENT : has
     COMMENT ||--o{ COMMENT : replies_to
     CONVERSATION ||--o{ MESSAGE : stores
+
+    SECTOR_PORTAL {
+        ObjectId _id PK
+        string name UK
+        string slug UK
+        enum group "Tech & Digital | Creative & Media | Business & Services"
+        string tagline
+        string description
+        string accentColor
+        string icon
+        string avgRateRange
+        enum remoteDemand "Very High | High | Growing"
+        string[] highlights
+        string[] featuredTools
+        number order
+    }
 
     USER {
         ObjectId _id PK

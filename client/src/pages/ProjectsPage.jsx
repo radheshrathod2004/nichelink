@@ -9,9 +9,18 @@ import { useToast } from '../context/ToastContext';
 const CATEGORIES = [
   'All',
   'Engineering',
+  'Data & AI',
   'Design',
   'Content & Writing',
+  'Video & Media',
   'Growth & Marketing',
+  'Sales & Partnerships',
+  'Finance & Accounting',
+  'Healthcare & Telehealth',
+  'Education & EdTech',
+  'Legal & Compliance',
+  'HR & People Ops',
+  'Operations',
   'Co-Founder / Equity',
   'Advisory',
 ];

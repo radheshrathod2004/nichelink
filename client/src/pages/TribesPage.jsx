@@ -6,7 +6,27 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import api from '../api/axios';
 
-const CATEGORIES = ['All', 'Engineering', 'Design', 'Writing', 'Lifestyle', 'Business', 'DevOps', 'Marketing', 'General'];
+const CATEGORIES = [
+  'All',
+  'Engineering',
+  'Design',
+  'Writing',
+  'Media',
+  'Marketing',
+  'Sales',
+  'Finance',
+  'Healthcare',
+  'Education',
+  'Legal',
+  'HR',
+  'Operations',
+  'Lifestyle',
+  'Business',
+  'DevOps',
+  'Data & AI',
+  'Cybersecurity',
+  'General',
+];
 
 export default function TribesPage() {
   const { communities, fetchCommunities, joinCommunity, leaveCommunity } = useCommunities();

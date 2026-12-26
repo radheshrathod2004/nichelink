@@ -48,6 +48,11 @@ const userSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    sector: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'SectorPortal',
+      default: null,
+    },
     avatar: {
       type: String,
       default: '',
@@ -69,6 +74,12 @@ const userSchema = new mongoose.Schema(
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Community',
+      },
+    ],
+    savedPosts: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Post',
       },
     ],
   },

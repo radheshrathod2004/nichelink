@@ -32,15 +32,20 @@ export default function FeedPage() {
   const fetchPosts = useCallback(async () => {
     setLoading(true);
     try {
-      const { data } = await api.get('/posts', {
-        params: {
-          search: search.trim() || undefined,
-          sort,
-          joinedOnly: scope === 'joined' ? 'true' : undefined,
-          limit: 25,
-        },
-      });
-      setPosts(data.posts || []);
+      if (scope === 'saved') {
+        const { data } = await api.get('/posts/saved/me');
+        setPosts(data.posts || []);
+      } else {
+        const { data } = await api.get('/posts', {
+          params: {
+            search: search.trim() || undefined,
+            sort,
+            joinedOnly: scope === 'joined' ? 'true' : undefined,
+            limit: 25,
+          },
+        });
+        setPosts(data.posts || []);
+      }
     } catch (err) {
       showToast(err.response?.data?.message || 'Failed to load feed', 'error');
     } finally {
@@ -170,6 +175,7 @@ export default function FeedPage() {
               {[
                 { id: 'all', label: 'All Tribes' },
                 { id: 'joined', label: 'My Tribes' },
+                { id: 'saved', label: 'Saved' },
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -216,7 +222,20 @@ export default function FeedPage() {
       ) : (
         <div className="space-y-4">
           {posts.map((post) => (
-            <PostCard key={post._id} post={post} onLike={handleLike} />
+            <PostCard
+              key={post._id}
+              post={post}
+              onLike={handleLike}
+              onSaveChange={(id, isSaved) => {
+                if (scope === 'saved' && !isSaved) {
+                  setPosts((prev) => prev.filter((p) => p._id !== id));
+                } else {
+                  setPosts((prev) =>
+                    prev.map((p) => (p._id === id ? { ...p, isSaved } : p))
+                  );
+                }
+              }}
+            />
           ))}
         </div>
       )}

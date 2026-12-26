@@ -11,15 +11,20 @@ import {
   Menu,
   X,
   Home,
+  LayoutGrid,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
+import { useTheme } from '../context/ThemeContext';
 import Avatar from './Avatar';
 import RoleBadge from './RoleBadge';
 
 export default function Navbar() {
   const { user, isAuthenticated, isAdmin, isPro, logout } = useAuth();
   const { unreadCount } = useSocket();
+  const { isDark, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
@@ -56,6 +61,10 @@ export default function Navbar() {
               <Home className="w-4 h-4" />
               Feed
             </NavLink>
+            <NavLink to="/portals" className={navLinkClass}>
+              <LayoutGrid className="w-4 h-4" />
+              Portals
+            </NavLink>
             <NavLink to="/tribes" className={navLinkClass}>
               <Compass className="w-4 h-4" />
               Tribes
@@ -85,7 +94,20 @@ export default function Navbar() {
         </div>
 
         {/* Right actions */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <button
+            onClick={toggleTheme}
+            className="p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-stone-100 transition-colors"
+            title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {isDark ? (
+              <Sun className="w-4 h-4 text-amber-400" />
+            ) : (
+              <Moon className="w-4 h-4 text-slate-600" />
+            )}
+          </button>
+
           {!isPro && (
             <Link
               to="/pricing"
@@ -191,6 +213,9 @@ export default function Navbar() {
         <div className="md:hidden border-t border-stone-200 bg-white px-4 py-3 space-y-1">
           <NavLink to="/feed" onClick={() => setMobileOpen(false)} className={navLinkClass}>
             <Home className="w-4 h-4" /> Feed
+          </NavLink>
+          <NavLink to="/portals" onClick={() => setMobileOpen(false)} className={navLinkClass}>
+            <LayoutGrid className="w-4 h-4" /> Portals
           </NavLink>
           <NavLink to="/tribes" onClick={() => setMobileOpen(false)} className={navLinkClass}>
             <Compass className="w-4 h-4" /> Tribes

@@ -1,5 +1,7 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const Project = require('../models/Project');
+const SectorPortal = require('../models/SectorPortal');
 const { protect, optionalAuth, requireProOrAdmin } = require('../middleware/auth');
 
 const router = express.Router();
@@ -7,10 +9,19 @@ const router = express.Router();
 // GET /api/projects
 router.get('/', optionalAuth, async (req, res, next) => {
   try {
-    const { category, status, search } = req.query;
+    const { category, status, search, sector } = req.query;
     const filter = {};
     if (category && category !== 'All') filter.category = category;
     if (status && status !== 'All') filter.status = status;
+    if (sector && sector !== 'All') {
+      if (mongoose.Types.ObjectId.isValid(sector)) {
+        filter.sector = sector;
+      } else {
+        const portalDoc = await SectorPortal.findOne({ slug: sector.toLowerCase() }).select('_id');
+        if (!portalDoc) return res.json({ projects: [] });
+        filter.sector = portalDoc._id;
+      }
+    }
     if (search) {
       filter.$or = [
         { title: { $regex: search, $options: 'i' } },
@@ -22,6 +33,7 @@ router.get('/', optionalAuth, async (req, res, next) => {
     const projects = await Project.find(filter)
       .populate('postedBy', 'name avatar headline role')
       .populate('community', 'name slug accentColor')
+      .populate('sector', 'name slug accentColor')
       .populate('applicants.user', 'name avatar headline role')
       .sort({ status: -1, createdAt: -1 })
       .lean();
@@ -58,6 +70,7 @@ router.post('/', protect, requireProOrAdmin, async (req, res, next) => {
       commitment,
       skillsRequired,
       communityId,
+      sectorId,
     } = req.body;
 
     if (!title || !description) {
@@ -79,12 +92,14 @@ router.post('/', protect, requireProOrAdmin, async (req, res, next) => {
       commitment: commitment || 'Contract',
       skillsRequired: parsedSkills.slice(0, 8),
       community: communityId || null,
+      sector: sectorId || null,
       postedBy: req.user._id,
     });
 
     const populated = await Project.findById(project._id)
       .populate('postedBy', 'name avatar headline role')
       .populate('community', 'name slug accentColor')
+      .populate('sector', 'name slug accentColor')
       .lean();
 
     res.status(201).json({

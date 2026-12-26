@@ -12,6 +12,7 @@
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     background-color: #fafaf9;
     color: #0f172a;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
   h1, h2, h3, h4 {
     font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
@@ -124,6 +125,189 @@
   font-style: normal;
 }
 
+/* ================================================================
+   Comprehensive Dark Mode Palette (applies across every page/modal)
+   ================================================================ */
+.dark body {
+  background-color: #0b1120;
+  color: #e2e8f0;
+}
+.dark .bg-stone-50,
+.dark .bg-stone-50\/80,
+.dark .bg-stone-50\/50 {
+  background-color: #0b1120;
+}
+.dark .bg-white {
+  background-color: #111827;
+}
+.dark .bg-white\/85 {
+  background-color: rgba(17, 24, 39, 0.88);
+}
+.dark .bg-stone-100 {
+  background-color: #1e293b;
+}
+.dark .bg-stone-200 {
+  background-color: #334155;
+}
+.dark .hover\:bg-stone-50:hover,
+.dark .hover\:bg-stone-50\/70:hover,
+.dark .hover\:bg-stone-100:hover {
+  background-color: #1e293b;
+}
+.dark .hover\:bg-stone-200\/70:hover,
+.dark .hover\:bg-stone-200\/80:hover {
+  background-color: #334155;
+}
+
+/* Borders */
+.dark .border-stone-100,
+.dark .border-stone-200,
+.dark .border-stone-200\/70,
+.dark .border-stone-200\/80,
+.dark .border-stone-200\/90,
+.dark .border-stone-300 {
+  border-color: #1f2937;
+}
+.dark .divide-stone-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1f2937;
+}
+.dark .ring-slate-200 {
+  --tw-ring-color: #334155;
+}
+.dark .ring-white {
+  --tw-ring-color: #111827;
+}
+
+/* Typography */
+.dark .text-slate-900 {
+  color: #f8fafc;
+}
+.dark .text-slate-800 {
+  color: #e2e8f0;
+}
+.dark .text-slate-700 {
+  color: #cbd5e1;
+}
+.dark .text-slate-600 {
+  color: #94a3b8;
+}
+.dark .text-slate-500 {
+  color: #94a3b8;
+}
+.dark .text-slate-400 {
+  color: #64748b;
+}
+.dark .hover\:text-slate-900:hover,
+.dark .hover\:text-slate-700:hover {
+  color: #f8fafc;
+}
+
+/* Soft tinted badges & panels */
+.dark .bg-indigo-50,
+.dark .bg-indigo-50\/70 {
+  background-color: rgba(79, 70, 229, 0.18);
+}
+.dark .text-indigo-700,
+.dark .text-indigo-600 {
+  color: #a5b4fc;
+}
+.dark .hover\:text-indigo-700:hover,
+.dark .group:hover .group-hover\:text-indigo-700 {
+  color: #c7d2fe;
+}
+.dark .bg-amber-50 {
+  background-color: rgba(217, 119, 6, 0.16);
+}
+.dark .text-amber-800,
+.dark .text-amber-700 {
+  color: #fcd34d;
+}
+.dark .border-amber-200,
+.dark .border-amber-200\/80 {
+  border-color: rgba(217, 119, 6, 0.35);
+}
+.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.16);
+}
+.dark .text-emerald-700 {
+  color: #6ee7b7;
+}
+.dark .border-emerald-200 {
+  border-color: rgba(16, 185, 129, 0.35);
+}
+.dark .bg-rose-50 {
+  background-color: rgba(244, 63, 94, 0.15);
+}
+.dark .text-rose-700,
+.dark .text-rose-600 {
+  color: #fda4af;
+}
+.dark .border-rose-200 {
+  border-color: rgba(244, 63, 94, 0.35);
+}
+
+/* Form controls */
+.dark input,
+.dark textarea,
+.dark select {
+  background-color: #0f172a;
+  color: #f1f5f9;
+  border-color: #334155;
+}
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #64748b;
+}
+
+/* Rich text articles in dark mode */
+.dark .prose-niche {
+  color: #cbd5e1;
+}
+.dark .prose-niche h1,
+.dark .prose-niche h2,
+.dark .prose-niche h3 {
+  color: #f8fafc;
+}
+.dark .prose-niche blockquote {
+  background-color: rgba(79, 70, 229, 0.16);
+  border-left-color: #818cf8;
+  color: #c7d2fe;
+}
+.dark .prose-niche code {
+  background-color: #1e293b;
+  color: #f9a8d4;
+}
+.dark .prose-niche a {
+  color: #a5b4fc;
+}
+
+/* Quill editor in dark mode */
+.dark .niche-quill .ql-toolbar.ql-snow {
+  background: #1e293b;
+  border-color: #334155;
+}
+.dark .niche-quill .ql-container.ql-snow {
+  background: #0f172a;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+.dark .niche-quill .ql-stroke {
+  stroke: #cbd5e1;
+}
+.dark .niche-quill .ql-fill {
+  fill: #cbd5e1;
+}
+.dark .niche-quill .ql-picker-label {
+  color: #cbd5e1;
+}
+.dark .niche-quill .ql-picker-options {
+  background: #1e293b;
+  border-color: #334155;
+}
+.dark .niche-quill .ql-editor.ql-blank::before {
+  color: #64748b;
+}
+
 /* Subtle custom scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
@@ -138,4 +322,10 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
 }

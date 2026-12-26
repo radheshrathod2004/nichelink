@@ -1,6 +1,15 @@
 import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const rawApiUrl = import.meta.env.VITE_API_URL || '';
+const isLocalHostPage =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+// Use Vite dev proxy (/api) when previewing from a phone on the same Wi-Fi
+const API_URL =
+  import.meta.env.DEV && (!rawApiUrl || (!isLocalHostPage && rawApiUrl.includes('localhost')))
+    ? '/api'
+    : rawApiUrl || 'http://localhost:5000/api';
 
 const api = axios.create({
   baseURL: API_URL,

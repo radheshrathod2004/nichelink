@@ -11,9 +11,10 @@ const router = express.Router();
 // GET /api/communities
 router.get('/', optionalAuth, async (req, res, next) => {
   try {
-    const { search, category, tier } = req.query;
+    const { search, category, tier, sector } = req.query;
     const filter = {};
     if (category && category !== 'All') filter.category = category;
+    if (sector && mongoose.Types.ObjectId.isValid(sector)) filter.sector = sector;
     if (tier === 'free') filter.isProOnly = false;
     if (tier === 'pro') filter.isProOnly = true;
     if (search) {
@@ -26,6 +27,7 @@ router.get('/', optionalAuth, async (req, res, next) => {
 
     const communities = await Community.find(filter)
       .populate('createdBy', 'name avatar role')
+      .populate('sector', 'name slug accentColor')
       .sort({ postCount: -1, createdAt: -1 })
       .lean();
 
@@ -75,7 +77,7 @@ router.get('/:idOrSlug', optionalAuth, async (req, res, next) => {
 // POST /api/communities (Admin only)
 router.post('/', protect, authorize('Admin'), async (req, res, next) => {
   try {
-    const { name, description, category, isProOnly, accentColor, icon, rules } = req.body;
+    const { name, description, category, sector, isProOnly, accentColor, icon, rules } = req.body;
     if (!name || !description) {
       return res.status(400).json({ message: 'Name and description are required.' });
     }
@@ -84,6 +86,7 @@ router.post('/', protect, authorize('Admin'), async (req, res, next) => {
       name: name.trim(),
       description: description.trim(),
       category: category || 'General',
+      sector: sector || null,
       isProOnly: Boolean(isProOnly),
       accentColor: accentColor || '#4f46e5',
       icon: icon || 'compass',

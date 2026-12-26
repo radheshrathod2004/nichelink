@@ -1,13 +1,40 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
-import { Heart, MessageSquare, Pin, Crown } from 'lucide-react';
+import { Heart, MessageSquare, Pin, Crown, Bookmark } from 'lucide-react';
 import Avatar from './Avatar';
 import RoleBadge from './RoleBadge';
+import api from '../api/axios';
+import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 
-export default function PostCard({ post, onLike }) {
+export default function PostCard({ post, onLike, onSaveChange }) {
+  const { isAuthenticated } = useAuth();
+  const { showToast } = useToast();
+  const [saved, setSaved] = useState(Boolean(post.isSaved));
+
+  useEffect(() => {
+    setSaved(Boolean(post.isSaved));
+  }, [post.isSaved]);
+
   const timeAgo = post.createdAt
     ? formatDistanceToNow(new Date(post.createdAt), { addSuffix: true })
     : '';
+
+  const handleToggleSave = async () => {
+    if (!isAuthenticated) {
+      showToast('Please sign in to bookmark posts.', 'info');
+      return;
+    }
+    try {
+      const { data } = await api.post(`/posts/${post._id}/save`);
+      setSaved(data.isSaved);
+      showToast(data.isSaved ? 'Saved to bookmarks!' : 'Removed from bookmarks', 'info');
+      onSaveChange?.(post._id, data.isSaved);
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Could not update bookmark', 'error');
+    }
+  };
 
   return (
     <article className="group bg-white border border-stone-200/90 hover:border-indigo-200 rounded-2xl p-5 sm:p-6 shadow-soft transition-all">
@@ -111,6 +138,19 @@ export default function PostCard({ post, onLike }) {
             <MessageSquare className="w-4 h-4" />
             <span>{post.commentCount || 0} comments</span>
           </Link>
+
+          <button
+            type="button"
+            onClick={handleToggleSave}
+            className={`inline-flex items-center gap-1 font-medium transition-colors ${
+              saved ? 'text-indigo-600' : 'text-slate-500 hover:text-indigo-600'
+            }`}
+            title={saved ? 'Remove bookmark' : 'Save post'}
+            aria-label={saved ? 'Remove bookmark' : 'Save post'}
+          >
+            <Bookmark className={`w-4 h-4 ${saved ? 'fill-indigo-600' : ''}`} />
+            <span className="hidden sm:inline">{saved ? 'Saved' : 'Save'}</span>
+          </button>
         </div>
 
         <Link

@@ -10,6 +10,7 @@ import {
   Crown,
   X,
   MessageCircle,
+  Bookmark,
 } from 'lucide-react';
 import Avatar from '../components/Avatar';
 import RoleBadge from '../components/RoleBadge';
@@ -67,6 +68,13 @@ export default function PostDetailPage() {
     if (!isAuthenticated) return showToast('Please sign in to like posts.', 'info');
     const { data } = await api.post(`/posts/${id}/like`);
     setPost((prev) => ({ ...prev, likeCount: data.likeCount, isLiked: data.isLiked }));
+  };
+
+  const handleSavePost = async () => {
+    if (!isAuthenticated) return showToast('Please sign in to bookmark posts.', 'info');
+    const { data } = await api.post(`/posts/${id}/save`);
+    setPost((prev) => ({ ...prev, isSaved: data.isSaved }));
+    showToast(data.isSaved ? 'Saved to bookmarks!' : 'Removed from bookmarks', 'info');
   };
 
   const handleDeletePost = async () => {
@@ -292,6 +300,15 @@ export default function PostDetailPage() {
             <MessageSquare className="w-4 h-4" />
             {totalComments} comments
           </span>
+          <button
+            onClick={handleSavePost}
+            className={`inline-flex items-center gap-1.5 font-semibold transition-colors ml-auto ${
+              post.isSaved ? 'text-indigo-600' : 'text-slate-600 hover:text-indigo-600'
+            }`}
+          >
+            <Bookmark className={`w-4 h-4 ${post.isSaved ? 'fill-indigo-600' : ''}`} />
+            {post.isSaved ? 'Saved' : 'Save'}
+          </button>
         </div>
       </article>
 

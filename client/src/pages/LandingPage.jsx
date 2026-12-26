@@ -111,10 +111,16 @@ export default function LandingPage() {
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                to="/tribes"
+                to="/portals"
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-stone-100 text-slate-800 border border-stone-200 font-semibold transition-colors"
               >
-                Explore Tribes
+                Explore 12 Sector Portals
+              </Link>
+              <Link
+                to="/tribes"
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl text-indigo-700 hover:bg-indigo-50 font-semibold transition-colors"
+              >
+                Browse Tribes
               </Link>
             </div>
             <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm text-slate-500">

@@ -1,5 +1,6 @@
 require('dotenv').config();
 const mongoose = require('mongoose');
+const SectorPortal = require('../models/SectorPortal');
 const User = require('../models/User');
 const Community = require('../models/Community');
 const Post = require('../models/Post');
@@ -9,12 +10,19 @@ const Message = require('../models/Message');
 const Project = require('../models/Project');
 const { stripHtml } = require('../utils/sanitizeHtml');
 
+const makeSlug = (name) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+
 const seed = async () => {
   const uri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/nichelink';
   await mongoose.connect(uri);
   console.log('Connected to MongoDB for seeding...');
 
   await Promise.all([
+    SectorPortal.deleteMany({}),
     User.deleteMany({}),
     Community.deleteMany({}),
     Post.deleteMany({}),
@@ -24,15 +32,254 @@ const seed = async () => {
     Project.deleteMany({}),
   ]);
 
-  // 1. Users (one per key role)
+  // 1. All 12 Sector Portals
+  const portalInput = [
+    {
+      name: 'Tech & Engineering',
+      group: 'Tech & Digital',
+      tagline: 'Full-stack, SaaS architecture, AI/ML, cloud & DevOps builders.',
+      description:
+        'Connect with distributed software engineers, staff architects, and DevOps leads shipping scalable cloud products across time zones.',
+      accentColor: '#4f46e5',
+      icon: 'code',
+      avgRateRange: '$75–$160 / hr',
+      remoteDemand: 'Very High',
+      highlights: [
+        'System design & database performance teardowns',
+        'Zero-downtime deployment & DevOps playbooks',
+        'Paid freelance contracts & technical co-founder matching',
+      ],
+      featuredTools: ['Node.js', 'React', 'MongoDB', 'Docker', 'AWS', 'Kubernetes'],
+      order: 1,
+    },
+    {
+      name: 'Design & UX',
+      group: 'Creative & Media',
+      tagline: 'Product designers, UI/UX researchers & design systems specialists.',
+      description:
+        'A calm hub for async design critiques, Figma component governance, user research synthesis, and accessible interface craft.',
+      accentColor: '#db2777',
+      icon: 'layers',
+      avgRateRange: '$65–$135 / hr',
+      remoteDemand: 'High',
+      highlights: [
+        'Design-to-Tailwind token handoff workflows',
+        'Weekly async UI & usability teardown threads',
+        'Brand & product design contract board',
+      ],
+      featuredTools: ['Figma', 'Framer', 'Linear', 'Maze', 'Storybook'],
+      order: 2,
+    },
+    {
+      name: 'Writing & Content',
+      group: 'Creative & Media',
+      tagline: 'Technical writers, API doc leads, editors & B2B copywriters.',
+      description:
+        'Docs-as-code workflows, OpenAPI reference guides, SaaS editorial calendars, and transparent rate benchmarks for remote writers.',
+      accentColor: '#d97706',
+      icon: 'pen',
+      avgRateRange: '$55–$120 / hr',
+      remoteDemand: 'High',
+      highlights: [
+        'OpenAPI & developer quickstart teardowns',
+        'Editorial peer review without agency noise',
+        'Direct-to-founder retainer & contract gigs',
+      ],
+      featuredTools: ['Markdown', 'OpenAPI', 'Notion', 'Mintlify', 'Grammarly'],
+      order: 3,
+    },
+    {
+      name: 'Creative & Video Media',
+      group: 'Creative & Media',
+      tagline: 'Video editors, motion designers, podcast producers & visual artists.',
+      description:
+        'Share remote post-production pipelines, LUT & audio presets, client retainer templates, and launch-video collaboration briefs.',
+      accentColor: '#e11d48',
+      icon: 'film',
+      avgRateRange: '$50–$115 / hr',
+      remoteDemand: 'Growing',
+      highlights: [
+        'Proxy editing & cloud review pipelines for global teams',
+        'YouTube, SaaS demo & podcast monetization notes',
+        'Project briefs for editors, animators & sound engineers',
+      ],
+      featuredTools: ['Premiere Pro', 'After Effects', 'DaVinci Resolve', 'Frame.io', 'Descript'],
+      order: 4,
+    },
+    {
+      name: 'Marketing & Growth',
+      group: 'Business & Services',
+      tagline: 'SEO strategists, performance marketers, lifecycle & GTM leads.',
+      description:
+        'Tactical experiments, attribution models, landing page teardowns, and organic growth playbooks from remote marketers.',
+      accentColor: '#0891b2',
+      icon: 'trending',
+      avgRateRange: '$60–$130 / hr',
+      remoteDemand: 'High',
+      highlights: [
+        'B2B funnel & conversion rate experiment logs',
+        'Technical SEO & content distribution frameworks',
+        'Fractional CMO & growth sprint listings',
+      ],
+      featuredTools: ['GA4', 'Ahrefs', 'HubSpot', 'PostHog', 'Klaviyo'],
+      order: 5,
+    },
+    {
+      name: 'Sales & Partnerships',
+      group: 'Business & Services',
+      tagline: 'Remote Account Executives, SDR leads & B2B alliance builders.',
+      description:
+        'Outbound messaging playbooks, async enterprise demos, commission structures, and channel partnership opportunities.',
+      accentColor: '#2563eb',
+      icon: 'handshake',
+      avgRateRange: '$60–$140 / hr + comm.',
+      remoteDemand: 'Very High',
+      highlights: [
+        'Cold outreach scripts backed by real reply rates',
+        'Remote enterprise discovery & closing notes',
+        'SaaS commission-only & fractional AE roles',
+      ],
+      featuredTools: ['Salesforce', 'HubSpot', 'Apollo', 'Gong', 'Loom'],
+      order: 6,
+    },
+    {
+      name: 'Finance & Accounting',
+      group: 'Business & Services',
+      tagline: 'Fractional CFOs, CPAs, FP&A analysts & remote bookkeepers.',
+      description:
+        'Multi-currency payroll compliance, SaaS unit economics, global tax planning, and remote advisory practices.',
+      accentColor: '#059669',
+      icon: 'calculator',
+      avgRateRange: '$70–$180 / hr',
+      remoteDemand: 'High',
+      highlights: [
+        'Cross-border contractor & SaaS revenue recognition tips',
+        'Cash flow forecasting & fundraising model templates',
+        'Fractional CFO & audit contract listings',
+      ],
+      featuredTools: ['QuickBooks', 'Xero', 'Stripe Billing', 'NetSuite', 'Mosaic'],
+      order: 7,
+    },
+    {
+      name: 'Healthcare & Telehealth',
+      group: 'Business & Services',
+      tagline: 'Telemedicine operators, clinical informatics, medical writers & HealthTech.',
+      description:
+        'A dedicated space for remote nurses, clinicians, HIPAA compliance leads, and telehealth product operations teams.',
+      accentColor: '#0d9488',
+      icon: 'heart',
+      avgRateRange: '$55–$145 / hr',
+      remoteDemand: 'Very High',
+      highlights: [
+        'Remote triage & virtual care quality benchmarks',
+        'HIPAA-friendly telehealth workflow design',
+        'Clinical operations & medical content gigs',
+      ],
+      featuredTools: ['Epic', 'Athenahealth', 'FHIR', 'Doxy.me', 'Vanta'],
+      order: 8,
+    },
+    {
+      name: 'Education & EdTech',
+      group: 'Business & Services',
+      tagline: 'Online educators, instructional designers, tutors & cohort creators.',
+      description:
+        'Curriculum architecture, cohort-based course operations, LMS automation, and remote teaching opportunities worldwide.',
+      accentColor: '#7c3aed',
+      icon: 'graduation',
+      avgRateRange: '$45–$105 / hr',
+      remoteDemand: 'Growing',
+      highlights: [
+        'Async cohort engagement & completion playbooks',
+        'Curriculum rubrics & interactive assessment design',
+        'Course design & remote faculty contract roles',
+      ],
+      featuredTools: ['Canvas', 'Articulate', 'Circle', 'Maven', 'Zoom'],
+      order: 9,
+    },
+    {
+      name: 'Legal & Compliance',
+      group: 'Business & Services',
+      tagline: 'Remote counsel, privacy officers, GDPR/SOC2 & contract specialists.',
+      description:
+        'Startup commercial contracts, international employment law, data privacy frameworks, and fractional General Counsel networks.',
+      accentColor: '#475569',
+      icon: 'scale',
+      avgRateRange: '$100–$240 / hr',
+      remoteDemand: 'High',
+      highlights: [
+        'SaaS MSA/DPA redline checklists & clauses',
+        'SOC 2, ISO 27001 & GDPR readiness discussions',
+        'Fractional counsel & compliance audit projects',
+      ],
+      featuredTools: ['Ironclad', 'DocuSign', 'Drata', 'Vanta', 'Clio'],
+      order: 10,
+    },
+    {
+      name: 'HR & People Ops',
+      group: 'Business & Services',
+      tagline: 'Remote recruiters, async culture leads, L&D & global payroll pros.',
+      description:
+        'Employer-of-Record setups, asynchronous onboarding handbooks, compensation bands, and distributed talent retention.',
+      accentColor: '#9333ea',
+      icon: 'users',
+      avgRateRange: '$55–$125 / hr',
+      remoteDemand: 'High',
+      highlights: [
+        'EOR & multi-country contractor compliance comparisons',
+        '30-60-90 day remote onboarding templates',
+        'Talent sourcing & People Ops fractional gigs',
+      ],
+      featuredTools: ['Deel', 'Remote.com', 'Greenhouse', 'Lattice', 'Rippling'],
+      order: 11,
+    },
+    {
+      name: 'Operations & Consulting',
+      group: 'Business & Services',
+      tagline: 'RevOps, Chiefs of Staff, project managers & management consultants.',
+      description:
+        'SOP libraries, remote executive rhythms, automation workflows, and cross-functional project leadership across industries.',
+      accentColor: '#0284c7',
+      icon: 'compass',
+      avgRateRange: '$65–$155 / hr',
+      remoteDemand: 'Very High',
+      highlights: [
+        'Async OKR & quarterly planning frameworks',
+        'No-code ops automation & RevOps architecture',
+        'Chief of Staff, PM & transformation mandates',
+      ],
+      featuredTools: ['Asana', 'Notion', 'Zapier', 'Make', 'Airtable'],
+      order: 12,
+    },
+  ];
+
+  const portals = await SectorPortal.insertMany(
+    portalInput.map((p) => ({ ...p, slug: makeSlug(p.name) }))
+  );
+
+  const portalBySlug = Object.fromEntries(portals.map((p) => [p.slug, p]));
+  const techPortal = portalBySlug['tech-engineering'];
+  const designPortal = portalBySlug['design-ux'];
+  const writingPortal = portalBySlug['writing-content'];
+  const mediaPortal = portalBySlug['creative-video-media'];
+  const marketingPortal = portalBySlug['marketing-growth'];
+  const salesPortal = portalBySlug['sales-partnerships'];
+  const financePortal = portalBySlug['finance-accounting'];
+  const healthPortal = portalBySlug['healthcare-telehealth'];
+  const eduPortal = portalBySlug['education-edtech'];
+  const legalPortal = portalBySlug['legal-compliance'];
+  const hrPortal = portalBySlug['hr-people-ops'];
+  const opsPortal = portalBySlug['operations-consulting'];
+
+  // 2. Users (preserving all 5 original demo accounts + 3 cross-sector peers)
   const admin = await User.create({
     name: 'Elena Vance',
     email: 'admin@nichelink.io',
     password: 'Admin@123',
     role: 'Admin',
     subscriptionStatus: 'active',
+    sector: opsPortal._id,
     headline: 'Founder & Community Lead @ NicheLink',
-    bio: 'Building calm, high-signal spaces for remote professionals across engineering, design, and writing.',
+    bio: 'Building calm, high-signal portals for remote professionals across every sector.',
     location: 'Lisbon, Portugal',
     skills: ['Community', 'Product', 'SaaS', 'Remote Ops'],
     avatar: 'https://api.dicebear.com/9.x/initials/svg?seed=Elena%20Vance&backgroundColor=4f46e5',
@@ -44,8 +291,9 @@ const seed = async () => {
     password: 'Demo@123',
     role: 'ProMember',
     subscriptionStatus: 'active',
+    sector: techPortal._id,
     headline: 'Senior Full-Stack Engineer · Distributed SaaS',
-    bio: 'Building multi-tenant B2B tools from Bengaluru. Obsessed with Postgres indexing, clean APIs, and async engineering culture.',
+    bio: 'Building multi-tenant B2B tools from Bengaluru. Obsessed with MongoDB indexing, clean APIs, and async engineering culture.',
     location: 'Bengaluru, India',
     skills: ['React', 'Node.js', 'MongoDB', 'PostgreSQL', 'Stripe'],
     avatar: 'https://api.dicebear.com/9.x/initials/svg?seed=Maya%20Patel&backgroundColor=0f766e',
@@ -57,6 +305,7 @@ const seed = async () => {
     password: 'Demo@123',
     role: 'ProMember',
     subscriptionStatus: 'active',
+    sector: writingPortal._id,
     headline: 'Principal Technical Writer & DevRel',
     bio: 'I turn complex APIs and developer workflows into crisp docs that engineers actually enjoy reading.',
     location: 'Vancouver, Canada',
@@ -70,11 +319,54 @@ const seed = async () => {
     password: 'Demo@123',
     role: 'ProMember',
     subscriptionStatus: 'active',
+    sector: designPortal._id,
     headline: 'Product Designer · Design Systems',
     bio: 'Designing high-trust web apps while traveling slowly across Latin America and Southern Europe.',
     location: 'Medellin, Colombia',
     skills: ['Figma', 'Design Systems', 'UX Research', 'Prototyping'],
     avatar: 'https://api.dicebear.com/9.x/initials/svg?seed=Sofia%20Morales&backgroundColor=be185d',
+  });
+
+  const priya = await User.create({
+    name: 'Priya Nair',
+    email: 'priya@nichelink.io',
+    password: 'Demo@123',
+    role: 'ProMember',
+    subscriptionStatus: 'active',
+    sector: financePortal._id,
+    headline: 'Fractional CFO · SaaS & Remote Agencies',
+    bio: 'Helping globally distributed startups nail unit economics, cash runway, and multi-currency payroll compliance.',
+    location: 'Singapore',
+    skills: ['FP&A', 'SaaS Metrics', 'QuickBooks', 'Multi-Currency Tax'],
+    avatar: 'https://api.dicebear.com/9.x/initials/svg?seed=Priya%20Nair&backgroundColor=059669',
+  });
+
+  const marcus = await User.create({
+    name: 'Marcus Grant',
+    email: 'marcus@nichelink.io',
+    password: 'Demo@123',
+    role: 'ProMember',
+    subscriptionStatus: 'active',
+    sector: salesPortal._id,
+    headline: 'Remote Enterprise AE & RevOps Advisor',
+    bio: 'Sharing outbound playbooks, pricing negotiation frameworks, and remote sales pipeline workflows.',
+    location: 'London, UK',
+    skills: ['Enterprise Sales', 'HubSpot', 'Outbound', 'Partnerships'],
+    avatar: 'https://api.dicebear.com/9.x/initials/svg?seed=Marcus%20Grant&backgroundColor=2563eb',
+  });
+
+  const nina = await User.create({
+    name: 'Dr. Nina Kowalski',
+    email: 'nina@nichelink.io',
+    password: 'Demo@123',
+    role: 'ProMember',
+    subscriptionStatus: 'active',
+    sector: healthPortal._id,
+    headline: 'Telehealth Clinical Ops Director & EdTech Mentor',
+    bio: 'Scaling virtual care teams safely and mentoring clinicians transitioning into remote HealthTech roles.',
+    location: 'Warsaw, Poland',
+    skills: ['Telemedicine', 'Clinical Ops', 'HIPAA', 'Curriculum'],
+    avatar: 'https://api.dicebear.com/9.x/initials/svg?seed=Nina%20Kowalski&backgroundColor=0d9488',
   });
 
   const alex = await User.create({
@@ -83,6 +375,7 @@ const seed = async () => {
     password: 'Demo@123',
     role: 'FreeMember',
     subscriptionStatus: 'free',
+    sector: techPortal._id,
     headline: 'Junior Frontend Developer exploring remote work',
     bio: 'Currently transitioning into full-time remote engineering. Learning React, TypeScript, and system design.',
     location: 'Austin, USA',
@@ -90,13 +383,13 @@ const seed = async () => {
     avatar: 'https://api.dicebear.com/9.x/initials/svg?seed=Alex%20Rivera&backgroundColor=475569',
   });
 
-  // 2. Tribes (Communities)
+  // 3. Tribes mapped across all 12 sectors (16 Tribes total)
   const tribesData = [
     {
       name: 'SaaS Developers',
-      description:
-        'Architecture notes, multi-tenancy patterns, billing edge cases, and scaling stories from engineers building SaaS remotely.',
+      description: 'Architecture notes, multi-tenancy patterns, billing edge cases, and scaling stories from engineers building SaaS remotely.',
       category: 'Engineering',
+      sector: techPortal._id,
       accentColor: '#4f46e5',
       icon: 'code',
       isProOnly: false,
@@ -104,32 +397,21 @@ const seed = async () => {
       createdBy: admin._id,
     },
     {
-      name: 'Digital Nomads',
-      description:
-        'Practical guides on reliable coworking spots, timezone-friendly schedules, visas, and sustainable slow travel.',
-      category: 'Lifestyle',
-      accentColor: '#0d9488',
-      icon: 'globe',
-      isProOnly: false,
-      members: [admin._id, sofia._id, alex._id],
-      createdBy: admin._id,
-    },
-    {
-      name: 'Technical Writers',
-      description:
-        'Docs-as-code workflows, OpenAPI specs, onboarding teardowns, and editing feedback for technical communicators.',
-      category: 'Writing',
-      accentColor: '#d97706',
-      icon: 'pen',
-      isProOnly: false,
-      members: [admin._id, david._id, maya._id],
+      name: 'Staff & DevOps Roundtable',
+      description: 'Pro-only deep dives into Kubernetes cost optimization, zero-downtime migrations, observability, and incident retrospectives.',
+      category: 'DevOps',
+      sector: techPortal._id,
+      accentColor: '#0284c7',
+      icon: 'server',
+      isProOnly: true,
+      members: [admin._id, maya._id],
       createdBy: admin._id,
     },
     {
       name: 'Product Designers',
-      description:
-        'Critique sessions, design system governance, Figma automation, and async handoff best practices.',
+      description: 'Critique sessions, design system governance, Figma automation, and async handoff best practices.',
       category: 'Design',
+      sector: designPortal._id,
       accentColor: '#db2777',
       icon: 'layers',
       isProOnly: false,
@@ -137,10 +419,131 @@ const seed = async () => {
       createdBy: admin._id,
     },
     {
+      name: 'Technical Writers',
+      description: 'Docs-as-code workflows, OpenAPI specs, onboarding teardowns, and editing feedback for technical communicators.',
+      category: 'Writing',
+      sector: writingPortal._id,
+      accentColor: '#d97706',
+      icon: 'pen',
+      isProOnly: false,
+      members: [admin._id, david._id, maya._id],
+      createdBy: admin._id,
+    },
+    {
+      name: 'Video & Motion Creators',
+      description: 'Cloud editing setups, YouTube/SaaS demo storytelling, audio workflows, and client retainer pricing for remote media pros.',
+      category: 'Media',
+      sector: mediaPortal._id,
+      accentColor: '#e11d48',
+      icon: 'film',
+      isProOnly: false,
+      members: [admin._id, sofia._id, david._id],
+      createdBy: admin._id,
+    },
+    {
+      name: 'Growth & SEO Lab',
+      description: 'Organic search strategies, paid acquisition benchmarks, lifecycle email flows, and B2B launch tear-downs.',
+      category: 'Marketing',
+      sector: marketingPortal._id,
+      accentColor: '#0891b2',
+      icon: 'trending',
+      isProOnly: false,
+      members: [admin._id, marcus._id, david._id],
+      createdBy: admin._id,
+    },
+    {
+      name: 'B2B Sales Closers',
+      description: 'Cold outbound benchmarks, enterprise deal reviews, remote demos, and strategic partnership intros.',
+      category: 'Sales',
+      sector: salesPortal._id,
+      accentColor: '#2563eb',
+      icon: 'handshake',
+      isProOnly: false,
+      members: [admin._id, marcus._id, priya._id],
+      createdBy: admin._id,
+    },
+    {
+      name: 'Remote Finance & CFOs',
+      description: 'Cash runway models, cross-border tax planning, SaaS revenue recognition, and fractional CFO playbooks.',
+      category: 'Finance',
+      sector: financePortal._id,
+      accentColor: '#059669',
+      icon: 'calculator',
+      isProOnly: false,
+      members: [admin._id, priya._id, marcus._id],
+      createdBy: admin._id,
+    },
+    {
+      name: 'Telehealth & Care Ops',
+      description: 'Virtual care workflows, remote triage quality, HIPAA readiness, and career paths in HealthTech.',
+      category: 'Healthcare',
+      sector: healthPortal._id,
+      accentColor: '#0d9488',
+      icon: 'heart',
+      isProOnly: false,
+      members: [admin._id, nina._id, priya._id],
+      createdBy: admin._id,
+    },
+    {
+      name: 'EdTech & Online Educators',
+      description: 'Cohort course design, LMS automation, interactive rubrics, and remote teaching best practices.',
+      category: 'Education',
+      sector: eduPortal._id,
+      accentColor: '#7c3aed',
+      icon: 'graduation',
+      isProOnly: false,
+      members: [admin._id, nina._id, david._id],
+      createdBy: admin._id,
+    },
+    {
+      name: 'Remote Legal Counsel',
+      description: 'MSA/DPA checklists, global contractor terms, SOC 2 & GDPR readiness, and fractional General Counsel peer advice.',
+      category: 'Legal',
+      sector: legalPortal._id,
+      accentColor: '#475569',
+      icon: 'scale',
+      isProOnly: false,
+      members: [admin._id, priya._id, nina._id],
+      createdBy: admin._id,
+    },
+    {
+      name: 'People Ops & Recruiting',
+      description: 'Employer-of-Record comparisons, async onboarding handbooks, salary transparency, and global talent hiring.',
+      category: 'HR',
+      sector: hrPortal._id,
+      accentColor: '#9333ea',
+      icon: 'users',
+      isProOnly: false,
+      members: [admin._id, nina._id, marcus._id],
+      createdBy: admin._id,
+    },
+    {
+      name: 'Operations & RevOps Hub',
+      description: 'SOP systems, automation playbooks, quarterly OKRs, and Chief of Staff operating rhythms for distributed companies.',
+      category: 'Operations',
+      sector: opsPortal._id,
+      accentColor: '#0284c7',
+      icon: 'compass',
+      isProOnly: false,
+      members: [admin._id, marcus._id, priya._id, alex._id],
+      createdBy: admin._id,
+    },
+    {
+      name: 'Digital Nomads',
+      description: 'Practical guides on reliable coworking spots, timezone-friendly schedules, visas, and sustainable slow travel.',
+      category: 'Lifestyle',
+      sector: opsPortal._id,
+      accentColor: '#0d9488',
+      icon: 'globe',
+      isProOnly: false,
+      members: [admin._id, sofia._id, alex._id],
+      createdBy: admin._id,
+    },
+    {
       name: 'Founders Inner Circle',
-      description:
-        'Pro-only mastermind for bootstrapped SaaS founders, solo builders, and consultants sharing real MRR lessons and warm intros.',
+      description: 'Pro-only mastermind for bootstrapped SaaS founders, solo builders, and consultants sharing real MRR lessons and warm intros.',
       category: 'Business',
+      sector: opsPortal._id,
       accentColor: '#7c3aed',
       icon: 'crown',
       isProOnly: true,
@@ -149,97 +552,140 @@ const seed = async () => {
         'Share transparent numbers and concrete learnings.',
         'Give thoughtful feedback before asking for favors.',
       ],
-      members: [admin._id, maya._id, david._id, sofia._id],
-      createdBy: admin._id,
-    },
-    {
-      name: 'Staff & DevOps Roundtable',
-      description:
-        'Pro-only deep dives into Kubernetes cost optimization, zero-downtime migrations, observability, and incident retrospectives.',
-      category: 'DevOps',
-      accentColor: '#0284c7',
-      icon: 'server',
-      isProOnly: true,
-      members: [admin._id, maya._id],
+      members: [admin._id, maya._id, david._id, sofia._id, priya._id, marcus._id],
       createdBy: admin._id,
     },
   ];
 
   const tribes = await Community.insertMany(
-    tribesData.map((t) => ({
-      ...t,
-      slug: t.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''),
-    }))
+    tribesData.map((t) => ({ ...t, slug: makeSlug(t.name) }))
   );
 
-  const [saasTribe, nomadTribe, writerTribe, designTribe, foundersTribe, devopsTribe] = tribes;
+  const tribeBySlug = Object.fromEntries(tribes.map((t) => [t.slug, t]));
 
-  // Update joinedCommunities on users
-  await Promise.all([
-    User.findByIdAndUpdate(admin._id, { joinedCommunities: tribes.map((t) => t._id) }),
-    User.findByIdAndUpdate(maya._id, {
-      joinedCommunities: [saasTribe._id, writerTribe._id, designTribe._id, foundersTribe._id, devopsTribe._id],
-    }),
-    User.findByIdAndUpdate(david._id, {
-      joinedCommunities: [saasTribe._id, writerTribe._id, foundersTribe._id],
-    }),
-    User.findByIdAndUpdate(sofia._id, {
-      joinedCommunities: [nomadTribe._id, designTribe._id, foundersTribe._id],
-    }),
-    User.findByIdAndUpdate(alex._id, {
-      joinedCommunities: [saasTribe._id, nomadTribe._id],
-    }),
-  ]);
+  // Sync joinedCommunities for all users
+  await Promise.all(
+    [admin, maya, david, sofia, priya, marcus, nina, alex].map((u) => {
+      const joined = tribes
+        .filter((t) => t.members.some((m) => m.toString() === u._id.toString()))
+        .map((t) => t._id);
+      return User.findByIdAndUpdate(u._id, { joinedCommunities: joined });
+    })
+  );
 
-  // 3. Posts
+  // 4. Posts across all major sectors
   const postsInput = [
     {
       title: 'How we cut MongoDB dashboard query times from 1.8s to 45ms',
-      content: `<p>Last quarter our remote SaaS team started seeing serious sluggishness on our analytics feed once workspaces passed 50k records. Instead of upgrading to a pricier cluster immediately, we spent two days auditing our query shapes.</p><h3>Three changes that moved the needle</h3><ol><li><strong>Compound indexing on tenant + timestamp:</strong> We replaced separate single-field indexes with <code>{ community: 1, createdAt: -1 }</code>.</li><li><strong>Lean reads:</strong> Adding <code>.lean()</code> on read-only feed queries shaved ~30% CPU off Node.js serialization.</li><li><strong>Cursor pagination:</strong> Avoiding deep <code>.skip()</code> offsets kept page 20 just as fast as page 1.</li></ol><blockquote><p>Measure with <code>explain('executionStats')</code> before touching your infrastructure tier. Most slow feeds are missing one compound index.</p></blockquote><p>Happy to share the exact script we used to profile indexes if anyone is wrestling with similar Mongoose bottlenecks!</p>`,
+      content: `<p>Last quarter our remote SaaS team started seeing serious sluggishness on our analytics feed once workspaces passed 50k records.</p><h3>Three changes that moved the needle</h3><ol><li><strong>Compound indexing:</strong> Replaced separate single-field indexes with <code>{ community: 1, createdAt: -1 }</code>.</li><li><strong>Lean reads:</strong> Adding <code>.lean()</code> shaved ~30% CPU off Node.js serialization.</li><li><strong>Cursor pagination:</strong> Avoiding deep <code>.skip()</code> offsets kept page 20 just as fast as page 1.</li></ol><blockquote><p>Measure with <code>explain('executionStats')</code> before upgrading your infrastructure tier.</p></blockquote>`,
       author: maya._id,
-      community: saasTribe._id,
+      community: tribeBySlug['saas-developers']._id,
       tags: ['mongodb', 'performance', 'nodejs', 'saas'],
       likes: [admin._id, david._id, sofia._id, alex._id],
       isPinned: true,
     },
     {
       title: 'My async standup template for teams across 5 time zones',
-      content: `<p>We stopped running live daily standups six months ago when our team spanned Vancouver, Lisbon, Bengaluru, and Sydney. Output went up immediately and meeting fatigue vanished.</p><h3>What we post instead</h3><ul><li><strong>Shipped yesterday:</strong> One link to a PR, doc, or Loom clip.</li><li><strong>Today's focus:</strong> Max two outcomes, not a giant task dump.</li><li><strong>Blockers (with owner):</strong> Tag the exact person who can unblock you.</li></ul><p>The secret is treating the summary as a <em>decision log</em> rather than a status report. If there is no blocker or tradeoff, you can read the entire team's day in under 90 seconds.</p>`,
+      content: `<p>We stopped running live daily standups six months ago when our team spanned Vancouver, Lisbon, Bengaluru, and Sydney. Output went up immediately and meeting fatigue vanished.</p><ul><li><strong>Shipped yesterday:</strong> One link to a PR, doc, or Loom clip.</li><li><strong>Today's focus:</strong> Max two outcomes, not a giant task dump.</li><li><strong>Blockers (with owner):</strong> Tag the exact person who can unblock you.</li></ul>`,
       author: david._id,
-      community: writerTribe._id,
+      community: tribeBySlug['technical-writers']._id,
       tags: ['async', 'documentation', 'remote-culture'],
       likes: [admin._id, maya._id, sofia._id],
     },
     {
-      title: 'Slow travel checklist: 30 days in Medellin as a product designer',
-      content: `<p>After four weeks working remotely from Laureles in Medellin, here is my honest field report for anyone considering a base there.</p><h3>Internet & Coworking</h3><p>Fiber is widely available in Laureles and El Poblado (typically 150–300 Mbps down). I split my week between a quiet home setup and local cafés with solid outlets.</p><h3>Best rhythm for EST/CST calls</h3><p>Same timezone as US Eastern during summer makes client reviews effortless, leaving late afternoons free for walks and Spanish classes.</p>`,
-      author: sofia._id,
-      community: nomadTribe._id,
-      tags: ['colombia', 'slow-travel', 'timezone'],
-      likes: [admin._id, alex._id, maya._id],
-    },
-    {
       title: 'Design tokens that actually survive handoff to Tailwind CSS',
-      content: `<p>Too many teams maintain a gorgeous Figma variable library that drifts from production CSS within two sprints. Here is the lightweight sync contract our team now follows:</p><ul><li>Use semantic names (<code>surface</code>, <code>border-subtle</code>, <code>accent</code>) instead of raw color numbers.</li><li>Map CSS custom properties once inside <code>tailwind.config.js</code>.</li><li>Review token diffs in PRs the same way you review API schema changes.</li></ul>`,
+      content: `<p>Too many teams maintain a Figma variable library that drifts from production CSS within two sprints. Map semantic names once inside <code>tailwind.config.js</code> and review token diffs like API changes.</p>`,
       author: sofia._id,
-      community: designTribe._id,
+      community: tribeBySlug['product-designers']._id,
       tags: ['design-systems', 'tailwind', 'figma'],
       likes: [maya._id, david._id],
     },
     {
+      title: 'Multi-currency payroll mistakes remote CFOs see every quarter',
+      content: `<p>Hiring across India, Europe, and the US opens amazing talent pools — until FX spreads and misclassified contractor invoices quietly eat 4–6% of runway.</p><h3>Quick checklist</h3><ul><li>Lock contractor invoicing in a single functional currency or hedge monthly.</li><li>Verify W-8BEN / tax residency certificates <em>before</em> the first payout.</li><li>Separate EOR fees from core salary budgets so burn reporting stays honest.</li></ul>`,
+      author: priya._id,
+      community: tribeBySlug['remote-finance-cfos']._id,
+      tags: ['finance', 'payroll', 'cfo'],
+      likes: [admin._id, marcus._id],
+    },
+    {
+      title: 'Why our 4-line cold email outperformed a 200-word sales sequence',
+      content: `<p>In Q3 we replaced polished corporate templates with a concise 4-line message anchored to one observable trigger. Positive reply rates jumped from 1.9% to 6.4% in three weeks.</p>`,
+      author: marcus._id,
+      community: tribeBySlug['b2b-sales-closers']._id,
+      tags: ['sales', 'outbound', 'b2b'],
+      likes: [admin._id, priya._id],
+    },
+    {
+      title: 'Designing low-friction telehealth intake that keeps HIPAA intact',
+      content: `<p>Virtual care drop-off usually happens during intake forms, not during the consultation. Moving insurance verification and symptom triage into two async screens raised completed visits by 22%.</p>`,
+      author: nina._id,
+      community: tribeBySlug['telehealth-care-ops']._id,
+      tags: ['telehealth', 'hipaa', 'operations'],
+      likes: [admin._id, priya._id],
+    },
+    {
+      title: 'Cohort completion jumped from 41% to 78% with async feedback pods',
+      content: `<p>Live lectures don't scale globally. Pairing 5 learners in matching time zones with a Friday peer-review checklist doubled completion rates without extra instructor hours.</p>`,
+      author: nina._id,
+      community: tribeBySlug['edtech-online-educators']._id,
+      tags: ['edtech', 'cohorts', 'teaching'],
+      likes: [david._id, admin._id],
+    },
+    {
+      title: '5 clauses remote contractors should check in every SaaS MSA',
+      content: `<p>Before signing a new international consulting agreement, double-check IP ownership timing, payment net terms, mutual limitation of liability, kill fees, and governing law jurisdiction.</p>`,
+      author: priya._id,
+      community: tribeBySlug['remote-legal-counsel']._id,
+      tags: ['legal', 'contracts', 'compliance'],
+      likes: [admin._id, marcus._id],
+    },
+    {
+      title: 'Our 30-60-90 async onboarding checklist for remote hires',
+      content: `<p>Great remote onboarding replaces hallway shadowing with written context maps, recorded product walkthroughs, and two scheduled coffee chats per week with peers outside the hire's team.</p>`,
+      author: marcus._id,
+      community: tribeBySlug['people-ops-recruiting']._id,
+      tags: ['hr', 'onboarding', 'people-ops'],
+      likes: [nina._id, admin._id],
+    },
+    {
+      title: 'How we cut remote video review loops from 5 days to 12 hours',
+      content: `<p>Uploading lightweight 720p proxies directly to Frame.io with timestamped comments removed every ambiguous "around 1:30 looks off" email from our production workflow.</p>`,
+      author: sofia._id,
+      community: tribeBySlug['video-motion-creators']._id,
+      tags: ['video', 'post-production', 'workflow'],
+      likes: [david._id, admin._id],
+    },
+    {
+      title: 'Programmatic SEO teardown: turning glossary hubs into B2B pipeline',
+      content: `<p>Instead of chasing generic blog posts, focus on high-intent comparison and calculator pages linked directly to real product screenshots and customer quotes.</p>`,
+      author: marcus._id,
+      community: tribeBySlug['growth-seo-lab']._id,
+      tags: ['seo', 'marketing', 'growth'],
+      likes: [admin._id, maya._id],
+    },
+    {
+      title: 'Slow travel checklist: 30 days in Medellin as a product designer',
+      content: `<p>Fiber is widely available in Laureles and El Poblado (150–300 Mbps down). Same timezone as US Eastern during summer makes client reviews effortless.</p>`,
+      author: sofia._id,
+      community: tribeBySlug['digital-nomads']._id,
+      tags: ['colombia', 'slow-travel', 'timezone'],
+      likes: [admin._id, alex._id, maya._id],
+    },
+    {
       title: 'Q4 Retrospective: Pricing our Pro tier from $12 to $19/mo',
-      content: `<p>Sharing transparent numbers inside our Founders Inner Circle. We were nervous about raising prices for our niche SaaS community, but churn actually dropped slightly after we bundled weekly Project Match intros into Pro.</p><p>Key takeaway: customers rarely resist a higher price when the <strong>ROI path is obvious</strong> — in our case, landing one freelance collaboration pays for a year of Pro.</p>`,
+      content: `<p>Churn actually dropped slightly after we bundled Project Match intros and sector portals into Pro. When ROI is obvious, higher pricing filters for committed members.</p>`,
       author: admin._id,
-      community: foundersTribe._id,
+      community: tribeBySlug['founders-inner-circle']._id,
       tags: ['pricing', 'mrr', 'founders'],
       likes: [maya._id, david._id, sofia._id],
       isPinned: true,
     },
     {
       title: 'Zero-downtime Stripe webhook handling in Express',
-      content: `<p>Quick reminder for anyone shipping Stripe subscriptions in Express: mount your webhook route with <code>express.raw({ type: 'application/json' })</code> <strong>before</strong> <code>express.json()</code>, otherwise signature verification will always fail.</p><p>We also make our upgrade handler idempotent so duplicate retries from Stripe never double-trigger welcome emails or inconsistent role states.</p>`,
+      content: `<p>Mount your webhook route with <code>express.raw({ type: 'application/json' })</code> <strong>before</strong> <code>express.json()</code>, otherwise signature verification always fails.</p>`,
       author: maya._id,
-      community: devopsTribe._id,
+      community: tribeBySlug['staff-devops-roundtable']._id,
       tags: ['stripe', 'express', 'webhooks'],
       likes: [admin._id],
     },
@@ -255,22 +701,20 @@ const seed = async () => {
     await Community.findByIdAndUpdate(p.community, { $inc: { postCount: 1 } });
   }
 
-  // 4. Nested Comments on first post
+  // 5. Nested comments on first post
   const c1 = await Comment.create({
     content: 'The .lean() tip alone cut memory spikes on our Express worker in half. Great write-up!',
     author: david._id,
     post: posts[0]._id,
     likes: [maya._id, admin._id],
   });
-
   const c1Reply = await Comment.create({
-    content: 'Totally agree! Just remember you lose Mongoose instance methods and virtuals when using .lean(), so compute those explicitly.',
+    content: 'Totally agree! Just remember you lose Mongoose instance methods when using .lean().',
     author: maya._id,
     post: posts[0]._id,
     parentComment: c1._id,
     likes: [david._id, alex._id],
   });
-
   await Comment.create({
     content: 'Good catch — that tripped me up once when calling toSafeJSON().',
     author: alex._id,
@@ -278,66 +722,63 @@ const seed = async () => {
     parentComment: c1Reply._id,
     likes: [maya._id],
   });
+  await Post.findByIdAndUpdate(posts[0]._id, { commentCount: 3 });
 
-  const c2 = await Comment.create({
-    content: 'Did you use an ESR (Equality, Sort, Range) rule for the compound index order?',
-    author: admin._id,
-    post: posts[0]._id,
-    likes: [maya._id],
-  });
-
-  await Comment.create({
-    content: 'Yes! Equality on community first, then descending createdAt sort.',
-    author: maya._id,
-    post: posts[0]._id,
-    parentComment: c2._id,
-    likes: [admin._id],
-  });
-
-  await Post.findByIdAndUpdate(posts[0]._id, { commentCount: 5 });
-
-  // Comment on async standup post
-  await Comment.create({
-    content: 'Stealing the 90-second decision log framing for our design team!',
-    author: sofia._id,
-    post: posts[1]._id,
-    likes: [david._id],
-  });
-  await Post.findByIdAndUpdate(posts[1]._id, { commentCount: 1 });
-
-  // 5. Real-time DM conversation history between Maya and David
-  const conv = await Conversation.create({
-    participants: [maya._id, david._id],
-  });
-  const m1 = await Message.create({
+  // 6. Seed DM conversation history
+  const conv = await Conversation.create({ participants: [maya._id, david._id] });
+  await Message.create({
     conversation: conv._id,
     sender: david._id,
     recipient: maya._id,
-    text: 'Hey Maya! Loved the MongoDB indexing breakdown. Would you be open to reviewing a quick API doc outline next week?',
+    text: 'Hey Maya! Loved the MongoDB indexing breakdown. Open to reviewing a quick API doc outline next week?',
     readAt: new Date(),
   });
   const m2 = await Message.create({
     conversation: conv._id,
     sender: maya._id,
     recipient: david._id,
-    text: 'Hey David! Absolutely — send over the link whenever it is ready. Happy to share notes asynchronously.',
+    text: 'Hey David! Absolutely — send over the link whenever it is ready.',
     readAt: new Date(),
   });
   conv.lastMessage = m2._id;
   conv.updatedAt = m2.createdAt;
   await conv.save();
 
-  // 6. Project Match / Collaboration Board listings
+  // 7. Project Match / Job listings covering ALL 12 Sectors
   await Project.insertMany([
     {
-      title: 'Looking for a Technical Writer to revamp our REST API Quickstart',
-      description:
-        'Our B2B developer tool is launching v2 webhooks and SDKs. Looking for a remote technical writer to audit our existing OpenAPI spec and rewrite our 5-minute quickstart guide.',
+      title: 'Co-Builder for a Remote Timezone Scheduling Micro-SaaS',
+      description: 'Seeking a backend-savvy MERN/Node partner to build a lightweight async meeting & overlap scheduler tailored for distributed agencies.',
+      category: 'Engineering',
+      sector: techPortal._id,
+      compensation: 'Equity + Rev Share',
+      commitment: 'Async Collab',
+      skillsRequired: ['Node.js', 'MongoDB', 'React', 'Stripe'],
+      community: tribeBySlug['saas-developers']._id,
+      postedBy: sofia._id,
+      status: 'open',
+    },
+    {
+      title: 'Design System Audit & Figma Component Cleanup (Async)',
+      description: 'Need an experienced product designer to streamline ~40 core components and align tokens with Tailwind CSS.',
+      category: 'Design',
+      sector: designPortal._id,
+      compensation: '$75–$95 / hr',
+      commitment: 'Part-Time',
+      skillsRequired: ['Figma', 'Design Systems', 'Tailwind CSS', 'Accessibility'],
+      community: tribeBySlug['product-designers']._id,
+      postedBy: admin._id,
+      status: 'open',
+    },
+    {
+      title: 'Technical Writer to revamp REST API Quickstart Guide',
+      description: 'Audit our OpenAPI spec and rewrite our 5-minute developer quickstart ahead of v2 webhooks launch.',
       category: 'Content & Writing',
+      sector: writingPortal._id,
       compensation: '$1,800 fixed',
       commitment: 'Contract',
       skillsRequired: ['OpenAPI', 'Markdown', 'API Docs', 'JavaScript'],
-      community: writerTribe._id,
+      community: tribeBySlug['technical-writers']._id,
       postedBy: maya._id,
       status: 'open',
       applicants: [
@@ -348,37 +789,125 @@ const seed = async () => {
       ],
     },
     {
-      title: 'Design System Audit & Figma Component Cleanup (Async)',
-      description:
-        'Need an experienced product designer to streamline ~40 core components, standardize spacing tokens, and align our library with Tailwind CSS.',
-      category: 'Design',
-      compensation: '$75–$95 / hr',
+      title: 'SaaS Product Demo Video Editor & Motion Designer',
+      description: 'Edit two 90-second product launch videos with crisp UI zoom-ins, captions, and sound design from recorded screen captures.',
+      category: 'Video & Media',
+      sector: mediaPortal._id,
+      compensation: '$1,200 / video',
+      commitment: 'Contract',
+      skillsRequired: ['After Effects', 'Premiere Pro', 'Motion Graphics'],
+      community: tribeBySlug['video-motion-creators']._id,
+      postedBy: sofia._id,
+      status: 'open',
+    },
+    {
+      title: 'B2B SEO & Content Distribution Strategist',
+      description: 'Audit our top 50 keywords, design a comparison-page cluster, and oversee two freelance writers for 90 days.',
+      category: 'Growth & Marketing',
+      sector: marketingPortal._id,
+      compensation: '$3,500 / mo retainer',
       commitment: 'Part-Time',
-      skillsRequired: ['Figma', 'Design Systems', 'Tailwind CSS', 'Accessibility'],
-      community: designTribe._id,
+      skillsRequired: ['Ahrefs', 'Technical SEO', 'B2B SaaS'],
+      community: tribeBySlug['growth-seo-lab']._id,
+      postedBy: marcus._id,
+      status: 'open',
+    },
+    {
+      title: 'Fractional Enterprise Account Executive (EMEA / US Overlap)',
+      description: 'Run warm inbound & partner demos for a Series A DevOps platform selling $15k–$40k annual contracts.',
+      category: 'Sales & Partnerships',
+      sector: salesPortal._id,
+      compensation: '$4,000 base + 15% comm.',
+      commitment: 'Part-Time',
+      skillsRequired: ['Enterprise Sales', 'HubSpot', 'SaaS Demos'],
+      community: tribeBySlug['b2b-sales-closers']._id,
+      postedBy: marcus._id,
+      status: 'open',
+    },
+    {
+      title: 'Fractional CFO for 12-Month SaaS Financial Model',
+      description: 'Build an investor-ready unit economics model (CAC, LTV, cohort churn, multi-currency contractor payroll).',
+      category: 'Finance & Accounting',
+      sector: financePortal._id,
+      compensation: '$120 / hr',
+      commitment: 'Contract',
+      skillsRequired: ['FP&A', 'SaaS Metrics', 'Excel', 'Xero'],
+      community: tribeBySlug['remote-finance-cfos']._id,
+      postedBy: priya._id,
+      status: 'open',
+    },
+    {
+      title: 'Remote Telehealth Operations Specialist (Patient Triage)',
+      description: 'Optimize virtual visit scheduling, onboarding flows, and HIPAA-compliant QA audits across 3 time zones.',
+      category: 'Healthcare & Telehealth',
+      sector: healthPortal._id,
+      compensation: '$65–$80 / hr',
+      commitment: 'Contract',
+      skillsRequired: ['Telemedicine', 'Clinical Ops', 'HIPAA'],
+      community: tribeBySlug['telehealth-care-ops']._id,
+      postedBy: nina._id,
+      status: 'open',
+    },
+    {
+      title: 'Instructional Designer for 6-Week Remote Engineering Cohort',
+      description: 'Structure weekly project rubrics, quizzes, and async peer-review templates inside Canvas / Maven.',
+      category: 'Education & EdTech',
+      sector: eduPortal._id,
+      compensation: '$2,400 fixed',
+      commitment: 'Contract',
+      skillsRequired: ['Curriculum Design', 'LMS', 'Async Learning'],
+      community: tribeBySlug['edtech-online-educators']._id,
+      postedBy: nina._id,
+      status: 'open',
+    },
+    {
+      title: 'Startup Privacy Counsel for GDPR & DPA Review',
+      description: 'Review our customer DPA, privacy policy, and vendor subprocessor agreements prior to EU enterprise rollout.',
+      category: 'Legal & Compliance',
+      sector: legalPortal._id,
+      compensation: '$160 / hr',
+      commitment: 'Contract',
+      skillsRequired: ['GDPR', 'SaaS Contracts', 'DPA', 'SOC 2'],
+      community: tribeBySlug['remote-legal-counsel']._id,
       postedBy: admin._id,
       status: 'open',
     },
     {
-      title: 'Co-Builder for a Remote Timezone Scheduling Micro-SaaS',
-      description:
-        'Seeking a backend-savvy MERN/Node partner to team up on a lightweight async meeting & overlap scheduler tailored for distributed agencies.',
-      category: 'Co-Founder / Equity',
-      compensation: 'Equity + Rev Share',
-      commitment: 'Async Collab',
-      skillsRequired: ['Node.js', 'MongoDB', 'React', 'Stripe'],
-      community: saasTribe._id,
-      postedBy: sofia._id,
+      title: 'Remote People Ops Partner — Async Handbook & EOR Setup',
+      description: 'Help formalize our 100% remote employee handbook, leave policies, and multi-country onboarding checklist via Deel.',
+      category: 'HR & People Ops',
+      sector: hrPortal._id,
+      compensation: '$2,800 fixed',
+      commitment: 'Contract',
+      skillsRequired: ['Deel', 'People Ops', 'Onboarding', 'Policy'],
+      community: tribeBySlug['people-ops-recruiting']._id,
+      postedBy: priya._id,
+      status: 'open',
+    },
+    {
+      title: 'Fractional Chief of Staff / RevOps Systems Lead',
+      description: 'Clean up HubSpot-to-Notion automation, standardize quarterly OKR reviews, and document core delivery SOPs.',
+      category: 'Operations',
+      sector: opsPortal._id,
+      compensation: '$85–$110 / hr',
+      commitment: 'Part-Time',
+      skillsRequired: ['Notion', 'Zapier', 'RevOps', 'Airtable'],
+      community: tribeBySlug['operations-revops-hub']._id,
+      postedBy: admin._id,
       status: 'open',
     },
   ]);
 
   console.log('\nSeed complete!');
+  console.log(`Seeded ${portals.length} Sector Portals, ${tribes.length} Tribes, ${posts.length} Posts, 12 Sector Projects.`);
   console.log('-------------------------------------------');
   console.log('Admin      : admin@nichelink.io / Admin@123');
   console.log('ProMember  : maya@nichelink.io  / Demo@123');
   console.log('ProMember  : david@nichelink.io / Demo@123');
   console.log('ProMember  : sofia@nichelink.io / Demo@123');
+  console.log('ProMember  : priya@nichelink.io / Demo@123');
+  console.log('ProMember  : marcus@nichelink.io / Demo@123');
+  console.log('ProMember  : nina@nichelink.io  / Demo@123');
   console.log('FreeMember : alex@nichelink.io  / Demo@123');
   console.log('-------------------------------------------\n');
 

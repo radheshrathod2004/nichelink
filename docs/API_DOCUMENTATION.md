@@ -116,6 +116,17 @@ Authorization: Bearer <JWT_TOKEN>
 
 ---
 
+## 9. Sector Portals (`/api/portals`)
+
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/portals` | Optional Auth | List all 12 remote sector portals (`?group=`, `?search=`) with live Tribe, post, project & member counts |
+| `GET` | `/api/portals/:idOrSlug` | Optional Auth | Full working sector hub payload: portal details, linked Tribes, recent Posts, open Projects/Jobs & Members |
+| `POST` | `/api/portals` | **Admin** | Create a new Sector Portal |
+| `DELETE` | `/api/portals/:id` | **Admin** | Delete a Sector Portal and unlink associated Tribes/Projects/Users |
+
+---
+
 ## Socket.io Real-Time Events
 
 Connect with `auth: { token: "<JWT_TOKEN>" }`.

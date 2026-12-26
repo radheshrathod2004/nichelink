@@ -17,6 +17,8 @@ const PricingPage = lazy(() => import('./pages/PricingPage'));
 const BillingSuccessPage = lazy(() => import('./pages/BillingSuccessPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
+const PortalsPage = lazy(() => import('./pages/PortalsPage'));
+const PortalDetailPage = lazy(() => import('./pages/PortalDetailPage'));
 
 const PageLoader = () => (
   <div className="min-h-[60vh] flex items-center justify-center">
@@ -35,6 +37,8 @@ export default function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/feed" element={<FeedPage />} />
+            <Route path="/portals" element={<PortalsPage />} />
+            <Route path="/portals/:slug" element={<PortalDetailPage />} />
             <Route path="/tribes" element={<TribesPage />} />
             <Route path="/tribes/:slug" element={<TribeDetailPage />} />
             <Route path="/posts/:id" element={<PostDetailPage />} />

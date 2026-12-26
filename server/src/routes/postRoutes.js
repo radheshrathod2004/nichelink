@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const Post = require('../models/Post');
 const Comment = require('../models/Comment');
 const Community = require('../models/Community');
+const User = require('../models/User');
 const { protect, optionalAuth, requireProOrAdmin } = require('../middleware/auth');
 const upload = require('../middleware/upload');
 const { uploadImageBuffer } = require('../config/cloudinary');
@@ -96,10 +97,12 @@ router.get('/', optionalAuth, async (req, res, next) => {
     ]);
 
     const userId = req.user?._id?.toString();
+    const savedSet = new Set((req.user?.savedPosts || []).map((id) => id.toString()));
     const enriched = posts.map((p) => ({
       ...p,
       likeCount: p.likes?.length || 0,
       isLiked: userId ? p.likes?.some((l) => l.toString() === userId) : false,
+      isSaved: savedSet.has(p._id.toString()),
     }));
 
     res.json({
@@ -107,6 +110,42 @@ router.get('/', optionalAuth, async (req, res, next) => {
       total,
       page: Number(page),
       pages: Math.ceil(total / Number(limit)),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /api/posts/saved/me — list current user's bookmarked posts
+router.get('/saved/me', protect, async (req, res, next) => {
+  try {
+    const savedIds = req.user.savedPosts || [];
+    if (savedIds.length === 0) {
+      return res.json({ posts: [] });
+    }
+
+    const filter = { _id: { $in: savedIds } };
+    if (!req.user.hasProAccess()) {
+      const proCommunities = await Community.find({ isProOnly: true }).select('_id');
+      if (proCommunities.length > 0) {
+        filter.community = { $nin: proCommunities.map((c) => c._id) };
+      }
+    }
+
+    const posts = await Post.find(filter)
+      .populate('author', 'name avatar headline role')
+      .populate('community', 'name slug accentColor isProOnly category')
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const userId = req.user._id.toString();
+    res.json({
+      posts: posts.map((p) => ({
+        ...p,
+        likeCount: p.likes?.length || 0,
+        isLiked: p.likes?.some((l) => l.toString() === userId) || false,
+        isSaved: true,
+      })),
     });
   } catch (err) {
     next(err);
@@ -133,11 +172,13 @@ router.get('/:id', optionalAuth, async (req, res, next) => {
     }
 
     const userId = req.user?._id?.toString();
+    const isSaved = (req.user?.savedPosts || []).some((sid) => sid.toString() === post._id.toString());
     res.json({
       post: {
         ...post,
         likeCount: post.likes?.length || 0,
         isLiked: userId ? post.likes?.some((l) => l.toString() === userId) : false,
+        isSaved,
       },
     });
   } catch (err) {
@@ -268,6 +309,7 @@ router.delete('/:id', protect, async (req, res, next) => {
 
     await Comment.deleteMany({ post: post._id });
     await Community.findByIdAndUpdate(post.community, { $inc: { postCount: -1 } });
+    await User.updateMany({ savedPosts: post._id }, { $pull: { savedPosts: post._id } });
     await post.deleteOne();
 
     res.json({ message: 'Post deleted successfully.' });
@@ -297,6 +339,35 @@ router.post('/:id/like', protect, async (req, res, next) => {
       likeCount: post.likes.length,
       isLiked: idx === -1,
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/posts/:id/save — toggle bookmark
+router.post('/:id/save', protect, async (req, res, next) => {
+  try {
+    const post = await Post.findById(req.params.id).select('_id community').populate('community', 'isProOnly');
+    if (!post) {
+      return res.status(404).json({ message: 'Post not found.' });
+    }
+    if (post.community?.isProOnly && !req.user.hasProAccess()) {
+      return res.status(403).json({
+        message: 'Upgrade to Pro to bookmark posts from Pro-exclusive Tribes.',
+        code: 'PRO_REQUIRED',
+      });
+    }
+
+    const user = await User.findById(req.user._id);
+    const exists = (user.savedPosts || []).some((sid) => sid.toString() === post._id.toString());
+    if (exists) {
+      user.savedPosts = user.savedPosts.filter((sid) => sid.toString() !== post._id.toString());
+    } else {
+      user.savedPosts.push(post._id);
+    }
+    await user.save();
+
+    res.json({ isSaved: !exists, savedCount: user.savedPosts.length });
   } catch (err) {
     next(err);
   }
