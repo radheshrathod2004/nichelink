@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
-import { Heart, Reply, Trash2, CornerDownRight } from 'lucide-react';
+import { Heart, Reply, Trash2, CornerDownRight, Star } from 'lucide-react';
 import Avatar from './Avatar';
 import RoleBadge from './RoleBadge';
 import { useAuth } from '../context/AuthContext';
@@ -57,6 +57,12 @@ export default function CommentThread({
                   {comment.author?.name}
                 </span>
                 <RoleBadge role={comment.author?.role} size="xs" />
+                {typeof comment.author?.reputationPoints === 'number' && comment.author.reputationPoints > 0 && (
+                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200/80">
+                    <Star className="w-2.5 h-2.5 fill-amber-500 text-amber-500" />
+                    {comment.author.reputationPoints}
+                  </span>
+                )}
               </div>
               <p className="text-[11px] text-slate-500">
                 {comment.createdAt

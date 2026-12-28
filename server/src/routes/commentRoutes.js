@@ -2,6 +2,7 @@ const express = require('express');
 const Comment = require('../models/Comment');
 const Post = require('../models/Post');
 const { protect, optionalAuth, requireProOrAdmin } = require('../middleware/auth');
+const { POINTS, awardPoints } = require('../utils/reputation');
 
 const router = express.Router();
 
@@ -60,7 +61,7 @@ router.get('/post/:postId', optionalAuth, async (req, res, next) => {
     }
 
     const comments = await Comment.find({ post: req.params.postId })
-      .populate('author', 'name avatar headline role')
+      .populate('author', 'name avatar headline role reputationPoints badges')
       .sort({ createdAt: 1 })
       .lean();
 
@@ -100,8 +101,19 @@ router.post('/', protect, requireProOrAdmin, async (req, res, next) => {
 
     await Post.findByIdAndUpdate(postId, { $inc: { commentCount: 1 } });
 
+    await awardPoints({
+      userId: req.user._id,
+      points: POINTS.COMMENT_CREATED,
+      action: 'COMMENT_CREATED',
+      description: parentCommentId
+        ? `Answered a thread on "${post.title.slice(0, 50)}"`
+        : `Commented on "${post.title.slice(0, 50)}"`,
+      statField: 'commentsCreated',
+      statDelta: 1,
+    });
+
     const populated = await Comment.findById(comment._id)
-      .populate('author', 'name avatar headline role')
+      .populate('author', 'name avatar headline role reputationPoints badges')
       .lean();
 
     res.status(201).json({
@@ -175,11 +187,25 @@ router.post('/:id/like', protect, async (req, res, next) => {
 
     const userId = req.user._id.toString();
     const idx = comment.likes.findIndex((id) => id.toString() === userId);
-    if (idx === -1) comment.likes.push(req.user._id);
+    const isNowLiked = idx === -1;
+    if (isNowLiked) comment.likes.push(req.user._id);
     else comment.likes.splice(idx, 1);
 
     await comment.save();
-    res.json({ likeCount: comment.likes.length, isLiked: idx === -1 });
+
+    // Reward helpful answers (no self-like farming)
+    if (comment.author.toString() !== userId) {
+      await awardPoints({
+        userId: comment.author,
+        points: isNowLiked ? POINTS.COMMENT_LIKED : -POINTS.COMMENT_LIKED,
+        action: 'COMMENT_LIKED',
+        description: isNowLiked ? 'Helpful answer upvoted' : 'Upvote removed on answer',
+        statField: 'helpfulLikesReceived',
+        statDelta: isNowLiked ? 1 : -1,
+      });
+    }
+
+    res.json({ likeCount: comment.likes.length, isLiked: isNowLiked });
   } catch (err) {
     next(err);
   }

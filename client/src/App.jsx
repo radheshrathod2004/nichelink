@@ -19,6 +19,9 @@ const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
 const PortalsPage = lazy(() => import('./pages/PortalsPage'));
 const PortalDetailPage = lazy(() => import('./pages/PortalDetailPage'));
+const RoadmapsPage = lazy(() => import('./pages/RoadmapsPage'));
+const RoadmapDetailPage = lazy(() => import('./pages/RoadmapDetailPage'));
+const LeaderboardPage = lazy(() => import('./pages/LeaderboardPage'));
 
 const PageLoader = () => (
   <div className="min-h-[60vh] flex items-center justify-center">
@@ -39,6 +42,9 @@ export default function App() {
             <Route path="/feed" element={<FeedPage />} />
             <Route path="/portals" element={<PortalsPage />} />
             <Route path="/portals/:slug" element={<PortalDetailPage />} />
+            <Route path="/roadmaps" element={<RoadmapsPage />} />
+            <Route path="/roadmaps/:slug" element={<RoadmapDetailPage />} />
+            <Route path="/leaderboard" element={<LeaderboardPage />} />
             <Route path="/tribes" element={<TribesPage />} />
             <Route path="/tribes/:slug" element={<TribeDetailPage />} />
             <Route path="/posts/:id" element={<PostDetailPage />} />

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Camera, Sparkles, Save } from 'lucide-react';
+import { MapPin, Camera, Sparkles, Save, Star, Trophy } from 'lucide-react';
 import Avatar from '../components/Avatar';
 import RoleBadge from '../components/RoleBadge';
+import BadgePill from '../components/BadgePill';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -90,6 +91,58 @@ export default function ProfilePage() {
             <Sparkles className="w-3.5 h-3.5 text-amber-600" />
             Upgrade to Pro
           </Link>
+        )}
+      </div>
+
+      {/* Reputation & Badges Summary */}
+      <div className="bg-white border border-stone-200 rounded-2xl p-6 shadow-soft">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
+              Reputation & Badges
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Earned automatically from posts, helpful answers, likes received, and roadmaps.
+            </p>
+          </div>
+          <Link
+            to="/leaderboard"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold self-start"
+          >
+            <Trophy className="w-3.5 h-3.5" /> View Leaderboard
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+          <div className="bg-stone-50 border border-stone-200/70 rounded-xl p-3 text-center">
+            <p className="text-2xl font-extrabold text-slate-900">{user?.reputationPoints || 0}</p>
+            <p className="text-[11px] text-slate-500 font-medium">Total Points</p>
+          </div>
+          <div className="bg-stone-50 border border-stone-200/70 rounded-xl p-3 text-center">
+            <p className="text-2xl font-extrabold text-slate-900">{user?.contributionStats?.postsCreated || 0}</p>
+            <p className="text-[11px] text-slate-500 font-medium">Posts</p>
+          </div>
+          <div className="bg-stone-50 border border-stone-200/70 rounded-xl p-3 text-center">
+            <p className="text-2xl font-extrabold text-slate-900">{user?.contributionStats?.commentsCreated || 0}</p>
+            <p className="text-[11px] text-slate-500 font-medium">Answers</p>
+          </div>
+          <div className="bg-stone-50 border border-stone-200/70 rounded-xl p-3 text-center">
+            <p className="text-2xl font-extrabold text-slate-900">{user?.contributionStats?.helpfulLikesReceived || 0}</p>
+            <p className="text-[11px] text-slate-500 font-medium">Helpful Likes</p>
+          </div>
+        </div>
+
+        {user?.badges?.length > 0 ? (
+          <div className="flex flex-wrap gap-2">
+            {user.badges.map((b) => (
+              <BadgePill key={b} badge={b} />
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-slate-500">
+            Post a discussion, answer a question, or complete a roadmap step to unlock your first badge!
+          </p>
         )}
       </div>
 

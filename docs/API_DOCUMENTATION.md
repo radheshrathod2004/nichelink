@@ -55,6 +55,8 @@ Authorization: Bearer <JWT_TOKEN>
 | `PUT` | `/api/posts/:id` | **Author / Admin** | Update a post (optional new image upload) |
 | `DELETE` | `/api/posts/:id` | **Author / Admin** | Delete a post and its nested comments |
 | `POST` | `/api/posts/:id/like` | Auth | Toggle like on a post |
+| `POST` | `/api/posts/:id/save` | Auth | Toggle bookmark / save on a post |
+| `GET` | `/api/posts/saved/me` | Auth | List current user's bookmarked posts |
 | `POST` | `/api/posts/upload-image` | **ProMember / Admin** | Upload inline image (Cloudinary or local fallback) |
 
 ---
@@ -124,6 +126,29 @@ Authorization: Bearer <JWT_TOKEN>
 | `GET` | `/api/portals/:idOrSlug` | Optional Auth | Full working sector hub payload: portal details, linked Tribes, recent Posts, open Projects/Jobs & Members |
 | `POST` | `/api/portals` | **Admin** | Create a new Sector Portal |
 | `DELETE` | `/api/portals/:id` | **Admin** | Delete a Sector Portal and unlink associated Tribes/Projects/Users |
+
+---
+
+## 10. Learning Roadmaps & Progress Tracker (`/api/roadmaps`)
+
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/roadmaps` | Optional Auth | List learning roadmaps (`?sector=`, `?level=`, `?search=`) with personal progress & summary KPIs |
+| `GET` | `/api/roadmaps/:idOrSlug` | Optional Auth | Full roadmap with milestones, completed steps, notes & recommended `nextStep` |
+| `POST` | `/api/roadmaps/:id/toggle-step` | Auth | Toggle completion of a milestone step (`{ stepId }`) |
+| `PUT` | `/api/roadmaps/:id/notes` | Auth | Save personal study notes for a roadmap |
+| `POST` | `/api/roadmaps/:id/reset` | Auth | Reset completed steps on a roadmap |
+| `POST` | `/api/roadmaps` | **Admin** | Create a new learning roadmap |
+| `DELETE` | `/api/roadmaps/:id` | **Admin** | Delete a roadmap and its associated progress records |
+
+---
+
+## 11. Reputation & Contribution System (`/api/reputation`)
+
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/reputation/leaderboard` | Optional Auth | Weekly or all-time rankings (`?period=weekly\|alltime`), badges, rules & signed-in user rank |
+| `GET` | `/api/reputation/me` | Auth | Current user's score, weekly points, rank, badges, stats & recent point activity log |
 
 ---
 

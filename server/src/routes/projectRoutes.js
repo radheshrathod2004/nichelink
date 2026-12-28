@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const Project = require('../models/Project');
 const SectorPortal = require('../models/SectorPortal');
 const { protect, optionalAuth, requireProOrAdmin } = require('../middleware/auth');
+const { POINTS, awardPoints } = require('../utils/reputation');
 
 const router = express.Router();
 
@@ -94,6 +95,13 @@ router.post('/', protect, requireProOrAdmin, async (req, res, next) => {
       community: communityId || null,
       sector: sectorId || null,
       postedBy: req.user._id,
+    });
+
+    await awardPoints({
+      userId: req.user._id,
+      points: POINTS.PROJECT_POSTED,
+      action: 'PROJECT_POSTED',
+      description: `Posted collaboration "${project.title.slice(0, 50)}"`,
     });
 
     const populated = await Project.findById(project._id)

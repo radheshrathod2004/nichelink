@@ -14,16 +14,27 @@ NicheLink is a full-stack **MERN** (MongoDB, Express.js, React.js, Node.js) comm
   - Join/leave curated remote-work Tribes (public & Pro-exclusive)
   - Full Post CRUD with **Quill** rich-text editor, server-side HTML sanitization, and image uploads (**Cloudinary** with local `/uploads` fallback)
   - Recursive **nested comments** with reply threading and likes
-  - Global frontend state via **React Context API** (`AuthContext`, `CommunityContext`, `SocketContext`)
+  - **Saved Posts / Bookmarks** (`Saved` tab + bookmark toggles persisted in MongoDB) & **My Tribes** feed filter
+  - Global frontend state via **React Context API** (`AuthContext`, `CommunityContext`, `SocketContext`, `ToastContext`, `ThemeContext`)
 - **Phase 3 — Real-Time Messaging & Project Match**
   - Persistent 1-on-1 Direct Messaging powered by **Socket.io** (instant delivery, online presence, typing indicators, read receipts, unread badges)
-  - **Project Match / Job Board** where Pro members post and apply to remote collaboration requests
+  - **Project Match / Job Board** where Pro members post and apply to remote collaboration requests across 12 sectors
 - **Phase 4 — Tiered Subscriptions (Stripe Sandbox)**
   - **Free Tier:** Browse & read public Tribes and posts
   - **Pro Tier:** Create posts & comments, join Pro-only Tribes, unlimited DMs, post/apply to Project Match opportunities
   - **Stripe Checkout** integration (plus automatic built-in sandbox simulation mode when Stripe keys are omitted in local dev)
-- **Admin Dashboard**
-  - Platform KPIs, Tribe creation/deletion (Admin-only), user role management, post moderation
+- **All-Sector Remote Work Portals (`/portals`)**
+  - 12 working sector portals spanning Tech & Engineering, Design & UX, Writing & Content, Creative & Video Media, Marketing & Growth, Sales & Partnerships, Finance & Accounting, Healthcare & Telehealth, Education & EdTech, Legal & Compliance, HR & People Ops, and Operations & Consulting
+  - Each portal aggregates live **Discussions**, **Tribes**, **Jobs & Projects**, and **Sector Peers** with direct Socket.io DM links
+- **Learning Roadmaps & Progress Tracker (`/roadmaps`)**
+  - 6 curated career roadmaps mapped to Sector Portals with milestone phases, external resources, per-user progress bars, smart "Up Next" step recommendations, and persistent study notes
+- **Reputation & Contribution System (`/leaderboard`)**
+  - Automatic points for posts, answers/replies, helpful likes received (no self-like farming), roadmap milestones, and collaboration listings
+  - Auto-unlocked badges (*Beginner Contributor*, *Problem Solver*, *Top Mentor*, *Community Leader*), **Weekly & All-Time Leaderboards**, and live reputation scores on posts, comments, and profiles
+- **UX & Admin Polish**
+  - Persistent **Dark Mode** toggle (with system preference detection and anti-flash initialization)
+  - Route-based code splitting (`React.lazy` + `Suspense`) & LAN/smartphone dev proxy
+  - **Admin Dashboard** with platform KPIs, Tribe creation/deletion (Admin-only), and user role management
 
 ---
 
@@ -46,16 +57,16 @@ nichelink/
 ├── client/                  # React + Vite frontend
 │   ├── src/
 │   │   ├── api/             # Axios instance & interceptors
-│   │   ├── components/      # Reusable UI, RichTextEditor, CommentThread, Modals
-│   │   ├── context/         # AuthContext, CommunityContext, SocketContext
-│   │   └── pages/           # Landing, Feed, Tribes, PostDetail, Messages, Projects, Pricing, Admin
+│   │   ├── components/      # Reusable UI, SectorIcon, RichTextEditor, CommentThread, Modals
+│   │   ├── context/         # AuthContext, CommunityContext, SocketContext, ToastContext, ThemeContext
+│   │   └── pages/           # Landing, Feed, Portals, PortalDetail, Tribes, PostDetail, Messages, Projects, Pricing, Admin
 │   └── vercel.json          # SPA rewrite config for Vercel
 ├── server/                  # Express + Socket.io backend
 │   ├── src/
 │   │   ├── config/          # DB, Cloudinary, Stripe
 │   │   ├── middleware/      # JWT Auth, RBAC, Multer upload, Error handler
-│   │   ├── models/          # Mongoose schemas (User, Community, Post, Comment, Conversation, Message, Project)
-│   │   ├── routes/          # REST API routes
+│   │   ├── models/          # 8 Mongoose schemas (+ SectorPortal)
+│   │   ├── routes/          # REST API routes (+ /api/portals, /api/docs)
 │   │   ├── seeds/           # Sample data seeder
 │   │   ├── socket/          # Socket.io real-time handlers
 │   │   └── utils/           # Token & HTML sanitization helpers
@@ -121,13 +132,17 @@ VITE_SOCKET_URL=http://localhost:5000
 npm run seed
 ```
 
-#### Demo Accounts (created by `npm run seed`)
-| Role | Email | Password |
-| --- | --- | --- |
-| **Admin** | `admin@nichelink.io` | `Admin@123` |
-| **ProMember** | `maya@nichelink.io` | `Demo@123` |
-| **ProMember** | `david@nichelink.io` | `Demo@123` |
-| **FreeMember** | `alex@nichelink.io` | `Demo@123` |
+#### Demo Accounts (created by `npm run seed` — 12 Portals, 15 Tribes, 14 Posts, 12 Sector Projects)
+| Role | Email | Password | Sector |
+| --- | --- | --- | --- |
+| **Admin** | `admin@nichelink.io` | `Admin@123` | Operations & Consulting |
+| **ProMember** | `maya@nichelink.io` | `Demo@123` | Tech & Engineering |
+| **ProMember** | `david@nichelink.io` | `Demo@123` | Writing & Content |
+| **ProMember** | `sofia@nichelink.io` | `Demo@123` | Design & UX |
+| **ProMember** | `priya@nichelink.io` | `Demo@123` | Finance & Accounting |
+| **ProMember** | `marcus@nichelink.io` | `Demo@123` | Sales & Partnerships |
+| **ProMember** | `nina@nichelink.io` | `Demo@123` | Healthcare & Telehealth |
+| **FreeMember** | `alex@nichelink.io` | `Demo@123` | Tech & Engineering |
 
 ### 5. Run the Application
 ```bash

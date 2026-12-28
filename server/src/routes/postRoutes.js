@@ -8,6 +8,7 @@ const { protect, optionalAuth, requireProOrAdmin } = require('../middleware/auth
 const upload = require('../middleware/upload');
 const { uploadImageBuffer } = require('../config/cloudinary');
 const { cleanRichText, stripHtml } = require('../utils/sanitizeHtml');
+const { POINTS, awardPoints } = require('../utils/reputation');
 
 const router = express.Router();
 
@@ -87,7 +88,7 @@ router.get('/', optionalAuth, async (req, res, next) => {
 
     const [posts, total] = await Promise.all([
       Post.find(filter)
-        .populate('author', 'name avatar headline role')
+        .populate('author', 'name avatar headline role reputationPoints badges')
         .populate('community', 'name slug accentColor isProOnly category')
         .sort(sortQuery)
         .skip(skip)
@@ -133,7 +134,7 @@ router.get('/saved/me', protect, async (req, res, next) => {
     }
 
     const posts = await Post.find(filter)
-      .populate('author', 'name avatar headline role')
+      .populate('author', 'name avatar headline role reputationPoints badges')
       .populate('community', 'name slug accentColor isProOnly category')
       .sort({ createdAt: -1 })
       .lean();
@@ -156,7 +157,7 @@ router.get('/saved/me', protect, async (req, res, next) => {
 router.get('/:id', optionalAuth, async (req, res, next) => {
   try {
     const post = await Post.findById(req.params.id)
-      .populate('author', 'name avatar headline role bio location')
+      .populate('author', 'name avatar headline role bio location reputationPoints badges')
       .populate('community', 'name slug accentColor isProOnly category description')
       .lean();
 
@@ -228,8 +229,17 @@ router.post(
         $addToSet: { members: req.user._id },
       });
 
+      await awardPoints({
+        userId: req.user._id,
+        points: POINTS.POST_CREATED,
+        action: 'POST_CREATED',
+        description: `Published post "${post.title.slice(0, 60)}"`,
+        statField: 'postsCreated',
+        statDelta: 1,
+      });
+
       const populated = await Post.findById(post._id)
-        .populate('author', 'name avatar headline role')
+        .populate('author', 'name avatar headline role reputationPoints badges')
         .populate('community', 'name slug accentColor isProOnly category')
         .lean();
 
@@ -328,16 +338,31 @@ router.post('/:id/like', protect, async (req, res, next) => {
 
     const userId = req.user._id.toString();
     const idx = post.likes.findIndex((id) => id.toString() === userId);
-    if (idx === -1) {
+    const isNowLiked = idx === -1;
+    if (isNowLiked) {
       post.likes.push(req.user._id);
     } else {
       post.likes.splice(idx, 1);
     }
     await post.save();
 
+    // Reward helpful post authors (no self-like farming)
+    if (post.author.toString() !== userId) {
+      await awardPoints({
+        userId: post.author,
+        points: isNowLiked ? POINTS.POST_LIKED : -POINTS.POST_LIKED,
+        action: 'POST_LIKED',
+        description: isNowLiked
+          ? `Helpful like on "${post.title.slice(0, 50)}"`
+          : `Like removed on "${post.title.slice(0, 50)}"`,
+        statField: 'helpfulLikesReceived',
+        statDelta: isNowLiked ? 1 : -1,
+      });
+    }
+
     res.json({
       likeCount: post.likes.length,
-      isLiked: idx === -1,
+      isLiked: isNowLiked,
     });
   } catch (err) {
     next(err);

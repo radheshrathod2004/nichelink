@@ -6,7 +6,11 @@ Below is the relational schema modeled with **Mongoose references (`ObjectId`)**
 erDiagram
     SECTOR_PORTAL ||--o{ COMMUNITY : groups
     SECTOR_PORTAL ||--o{ PROJECT : lists
+    SECTOR_PORTAL ||--o{ ROADMAP : offers
     SECTOR_PORTAL ||--o{ USER : primary_sector
+    USER ||--o{ USER_PROGRESS : tracks
+    USER ||--o{ REPUTATION_EVENT : earns
+    ROADMAP ||--o{ USER_PROGRESS : measured_in
     USER ||--o{ POST : authors
     USER ||--o{ COMMENT : writes
     USER ||--o{ PROJECT : posts
@@ -37,6 +41,37 @@ erDiagram
         number order
     }
 
+    ROADMAP {
+        ObjectId _id PK
+        string title UK
+        string slug UK
+        string description
+        ObjectId sector FK "nullable"
+        enum level "Beginner | Intermediate | Advanced"
+        number estimatedWeeks
+        string accentColor
+        object[] steps "title, description, phase, duration, resourceTitle, resourceUrl"
+        ObjectId createdBy FK
+    }
+
+    USER_PROGRESS {
+        ObjectId _id PK
+        ObjectId user FK
+        ObjectId roadmap FK
+        ObjectId[] completedSteps
+        string notes
+        date lastStudiedAt
+    }
+
+    REPUTATION_EVENT {
+        ObjectId _id PK
+        ObjectId user FK
+        number points
+        enum action "POST_CREATED | COMMENT_CREATED | POST_LIKED | COMMENT_LIKED | ROADMAP_STEP_COMPLETED | PROJECT_POSTED"
+        string description
+        date createdAt
+    }
+
     USER {
         ObjectId _id PK
         string name
@@ -47,6 +82,8 @@ erDiagram
         string bio
         string location
         string[] skills
+        number reputationPoints
+        string[] badges
         string avatar
         enum subscriptionStatus "free | active | canceled"
         string stripeCustomerId

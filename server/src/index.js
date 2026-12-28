@@ -24,6 +24,8 @@ const { router: subscriptionRoutes, webhookHandler } = require('./routes/subscri
 const adminRoutes = require('./routes/adminRoutes');
 const docsRoutes = require('./routes/docsRoutes');
 const portalRoutes = require('./routes/portalRoutes');
+const roadmapRoutes = require('./routes/roadmapRoutes');
+const reputationRoutes = require('./routes/reputationRoutes');
 
 // Connect MongoDB
 connectDB();
@@ -106,6 +108,8 @@ app.use('/api/subscriptions', subscriptionRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/docs', docsRoutes);
 app.use('/api/portals', portalRoutes);
+app.use('/api/roadmaps', roadmapRoutes);
+app.use('/api/reputation', reputationRoutes);
 
 // 404 handler
 app.use('/api/*', (_req, res) => {

@@ -157,6 +157,22 @@
           "request": { "method": "GET", "url": "{{baseUrl}}/posts?sort=newest&limit=10" }
         },
         {
+          "name": "GET Saved Posts (Bookmarks)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/posts/saved/me"
+          }
+        },
+        {
+          "name": "POST Toggle Bookmark on Post",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/posts/{{postId}}/save"
+          }
+        },
+        {
           "name": "POST Create Post (Pro/Admin)",
           "request": {
             "method": "POST",
@@ -235,6 +251,19 @@
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
             "url": "{{baseUrl}}/admin/stats"
           }
+        }
+      ]
+    },
+    {
+      "name": "Sector Portals",
+      "item": [
+        {
+          "name": "GET All 12 Sector Portals",
+          "request": { "method": "GET", "url": "{{baseUrl}}/portals" }
+        },
+        {
+          "name": "GET Sector Portal Hub (Finance Example)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/portals/finance-accounting" }
         }
       ]
     }

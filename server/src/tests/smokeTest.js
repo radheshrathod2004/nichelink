@@ -7,6 +7,7 @@ const assert = require('assert');
 const { generateToken, verifyToken } = require('../utils/generateToken');
 const { cleanRichText, stripHtml } = require('../utils/sanitizeHtml');
 const { buildTree } = require('../routes/commentRoutes');
+const { evaluateBadges } = require('../utils/reputation');
 
 let passed = 0;
 const test = (name, fn) => {
@@ -51,6 +52,16 @@ test('buildTree nests comments recursively with like metadata', () => {
   assert.strictEqual(tree[0].replies.length, 1);
   assert.strictEqual(tree[0].replies[0].replies[0]._id, 'c3');
   assert.strictEqual(tree[1].isLiked, false);
+});
+
+test('evaluateBadges unlocks all 4 reputation tiers properly', () => {
+  assert.deepStrictEqual(evaluateBadges({ reputationPoints: 0, contributionStats: {}, role: 'FreeMember' }), []);
+  assert.ok(evaluateBadges({ reputationPoints: 12, contributionStats: {}, role: 'FreeMember' }).includes('Beginner Contributor'));
+  const solver = evaluateBadges({ reputationPoints: 15, contributionStats: { commentsCreated: 3 }, role: 'ProMember' });
+  assert.ok(solver.includes('Problem Solver'));
+  const leader = evaluateBadges({ reputationPoints: 110, contributionStats: { postsCreated: 5, commentsCreated: 4, helpfulLikesReceived: 8 }, role: 'ProMember' });
+  assert.strictEqual(leader.length, 4);
+  assert.ok(leader.includes('Top Mentor') && leader.includes('Community Leader'));
 });
 
 console.log(`\nAll ${passed} smoke tests passed!`);

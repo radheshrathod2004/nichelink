@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
-import { Heart, MessageSquare, Pin, Crown, Bookmark } from 'lucide-react';
+import { Heart, MessageSquare, Pin, Crown, Bookmark, Star } from 'lucide-react';
 import Avatar from './Avatar';
 import RoleBadge from './RoleBadge';
 import api from '../api/axios';
@@ -48,6 +48,15 @@ export default function PostCard({ post, onLike, onSaveChange }) {
                 {post.author?.name}
               </span>
               <RoleBadge role={post.author?.role} size="xs" />
+              {typeof post.author?.reputationPoints === 'number' && post.author.reputationPoints > 0 && (
+                <span
+                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200/80"
+                  title={`Reputation score: ${post.author.reputationPoints} pts`}
+                >
+                  <Star className="w-2.5 h-2.5 fill-amber-500 text-amber-500" />
+                  {post.author.reputationPoints}
+                </span>
+              )}
             </div>
             <p className="text-xs text-slate-500 truncate">
               {post.author?.headline} · {timeAgo}

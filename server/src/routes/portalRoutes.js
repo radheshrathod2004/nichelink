@@ -100,7 +100,7 @@ router.get('/:idOrSlug', optionalAuth, async (req, res, next) => {
 
     const [rawPosts, rawProjects, directMembers] = await Promise.all([
       Post.find({ community: { $in: accessibleTribeIds } })
-        .populate('author', 'name avatar headline role')
+        .populate('author', 'name avatar headline role reputationPoints badges')
         .populate('community', 'name slug accentColor isProOnly category')
         .sort({ isPinned: -1, createdAt: -1 })
         .limit(12)

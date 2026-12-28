@@ -8,6 +8,9 @@ const Comment = require('../models/Comment');
 const Conversation = require('../models/Conversation');
 const Message = require('../models/Message');
 const Project = require('../models/Project');
+const Roadmap = require('../models/Roadmap');
+const UserProgress = require('../models/UserProgress');
+const ReputationEvent = require('../models/ReputationEvent');
 const { stripHtml } = require('../utils/sanitizeHtml');
 
 const makeSlug = (name) =>
@@ -30,6 +33,9 @@ const seed = async () => {
     Conversation.deleteMany({}),
     Message.deleteMany({}),
     Project.deleteMany({}),
+    Roadmap.deleteMany({}),
+    UserProgress.deleteMany({}),
+    ReputationEvent.deleteMany({}),
   ]);
 
   // 1. All 12 Sector Portals
@@ -898,8 +904,356 @@ const seed = async () => {
     },
   ]);
 
+  // 8. Learning Roadmaps & Sample Progress
+  const roadmapsInput = [
+    {
+      title: 'Full-Stack MERN & SaaS Engineer',
+      description:
+        'Go from core JavaScript and REST APIs to deploying production-grade multi-tenant SaaS apps with JWT RBAC, WebSockets, and Stripe billing.',
+      sector: techPortal._id,
+      level: 'Intermediate',
+      estimatedWeeks: 8,
+      accentColor: '#4f46e5',
+      createdBy: maya._id,
+      steps: [
+        {
+          title: 'Modern JS (ES6+) & Async Patterns',
+          description: 'Master promises, async/await, destructuring, modules, and clean error handling.',
+          phase: 'Foundations',
+          duration: '1 week',
+          resourceTitle: 'MDN JavaScript Guide',
+          resourceUrl: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide',
+        },
+        {
+          title: 'MongoDB Schema Modeling & Indexing',
+          description: 'Design relational Mongoose refs, compound indexes, and lean aggregation queries.',
+          phase: 'Foundations',
+          duration: '1 week',
+          resourceTitle: 'MongoDB University Free Courses',
+          resourceUrl: 'https://learn.mongodb.com',
+        },
+        {
+          title: 'REST APIs, JWT Auth & RBAC Middleware',
+          description: 'Secure Express routes with BCrypt hashing, Bearer tokens, and role guards.',
+          phase: 'Applied Skills',
+          duration: '1.5 weeks',
+          resourceTitle: 'Express.js Security Best Practices',
+          resourceUrl: 'https://expressjs.com/en/advanced/best-practice-security.html',
+        },
+        {
+          title: 'React State Management & Code Splitting',
+          description: 'Use Context API, React Router protected routes, and lazy-loaded page chunks.',
+          phase: 'Applied Skills',
+          duration: '1.5 weeks',
+          resourceTitle: 'Official React Learn Docs',
+          resourceUrl: 'https://react.dev/learn',
+        },
+        {
+          title: 'Real-Time Features with Socket.io',
+          description: 'Authenticate WebSocket handshakes, manage rooms, and broadcast live typing/presence.',
+          phase: 'Applied Skills',
+          duration: '1 week',
+          resourceTitle: 'Socket.io Documentation',
+          resourceUrl: 'https://socket.io/docs/v4/',
+        },
+        {
+          title: 'Stripe Webhooks & Cloud Deployment',
+          description: 'Verify raw webhook signatures, configure CORS/env secrets, and ship on Render + Vercel.',
+          phase: 'Career Ready',
+          duration: '2 weeks',
+          resourceTitle: 'Stripe Webhooks Guide',
+          resourceUrl: 'https://docs.stripe.com/webhooks',
+        },
+      ],
+    },
+    {
+      title: 'Product Design & Design Systems',
+      description:
+        'Build accessible UI systems in Figma, run async usability reviews, and hand off clean semantic tokens directly to engineering teams.',
+      sector: designPortal._id,
+      level: 'Beginner',
+      estimatedWeeks: 6,
+      accentColor: '#db2777',
+      createdBy: sofia._id,
+      steps: [
+        {
+          title: 'Visual Hierarchy, Grid & Typography',
+          description: 'Practice spacing scales, contrast ratios (WCAG AA), and scannable layout rhythm.',
+          phase: 'Foundations',
+          duration: '1 week',
+          resourceTitle: 'Figma Design Basics',
+          resourceUrl: 'https://help.figma.com/hc/en-us',
+        },
+        {
+          title: 'Figma Variables & Auto Layout',
+          description: 'Build reusable buttons, cards, and responsive frames that mirror Flexbox rules.',
+          phase: 'Foundations',
+          duration: '1 week',
+          resourceTitle: 'Auto Layout Guide',
+          resourceUrl: 'https://help.figma.com/hc/en-us/articles/360040451373',
+        },
+        {
+          title: 'Semantic Design Tokens for Tailwind',
+          description: 'Map surface, border, and accent variables cleanly for light and dark themes.',
+          phase: 'Applied Skills',
+          duration: '1.5 weeks',
+          resourceTitle: 'Tailwind CSS Theme Docs',
+          resourceUrl: 'https://tailwindcss.com/docs/theme',
+        },
+        {
+          title: 'Async User Testing & Design Critiques',
+          description: 'Record Loom walkthroughs, gather structured feedback, and iterate without endless meetings.',
+          phase: 'Applied Skills',
+          duration: '1 week',
+          resourceTitle: 'Nielsen Norman UX Articles',
+          resourceUrl: 'https://www.nngroup.com/articles/',
+        },
+        {
+          title: 'Ship a Case-Study Portfolio Piece',
+          description: 'Document problem framing, before/after screens, and measurable UX outcomes.',
+          phase: 'Career Ready',
+          duration: '1.5 weeks',
+          resourceTitle: 'Case Study Club',
+          resourceUrl: 'https://www.casestudy.club',
+        },
+      ],
+    },
+    {
+      title: 'Technical Writing & API Documentation',
+      description:
+        'Turn complex APIs, SDKs, and internal workflows into clear, developer-loved docs using docs-as-code and OpenAPI specs.',
+      sector: writingPortal._id,
+      level: 'Beginner',
+      estimatedWeeks: 5,
+      accentColor: '#d97706',
+      createdBy: david._id,
+      steps: [
+        {
+          title: 'Clear Technical Writing Fundamentals',
+          description: 'Master active voice, concise task titles, and audience-first structure.',
+          phase: 'Foundations',
+          duration: '1 week',
+          resourceTitle: 'Google Technical Writing Courses',
+          resourceUrl: 'https://developers.google.com/tech-writing',
+        },
+        {
+          title: 'Markdown & Docs-as-Code Git Workflow',
+          description: 'Author docs in Git repos, open pull requests, and review copy alongside engineers.',
+          phase: 'Foundations',
+          duration: '1 week',
+          resourceTitle: 'Write the Docs Guide',
+          resourceUrl: 'https://www.writethedocs.org/guide/',
+        },
+        {
+          title: 'OpenAPI 3.0 & Swagger Specifications',
+          description: 'Document REST endpoints, auth headers, query parameters, and error schemas.',
+          phase: 'Applied Skills',
+          duration: '1.5 weeks',
+          resourceTitle: 'Swagger OpenAPI Guide',
+          resourceUrl: 'https://swagger.io/docs/',
+        },
+        {
+          title: 'Developer Quickstart & Tutorial Polish',
+          description: 'Write a 5-minute quickstart where new users reach their first working request fast.',
+          phase: 'Applied Skills',
+          duration: '1 week',
+          resourceTitle: 'Diátaxis Documentation Framework',
+          resourceUrl: 'https://diataxis.fr',
+        },
+        {
+          title: 'Build a Public Documentation Sample',
+          description: 'Publish an API reference + Postman collection that hiring managers can test live.',
+          phase: 'Career Ready',
+          duration: '0.5 week',
+          resourceTitle: 'Postman Learning Center',
+          resourceUrl: 'https://learning.postman.com',
+        },
+      ],
+    },
+    {
+      title: 'B2B Growth, SEO & Remote Marketing',
+      description:
+        'Design repeatable acquisition funnels, technical SEO clusters, and analytics dashboards tailored for SaaS and service startups.',
+      sector: marketingPortal._id,
+      level: 'Intermediate',
+      estimatedWeeks: 6,
+      accentColor: '#0891b2',
+      createdBy: marcus._id,
+      steps: [
+        {
+          title: 'Ideal Customer Profile & Positioning',
+          description: 'Interview customers to sharpen value propositions and landing page headlines.',
+          phase: 'Foundations',
+          duration: '1 week',
+          resourceTitle: 'April Dunford Positioning Notes',
+          resourceUrl: 'https://www.aprildunford.com/articles',
+        },
+        {
+          title: 'Technical SEO & Content Clusters',
+          description: 'Map high-intent comparison pages, internal links, and crawlable site structure.',
+          phase: 'Foundations',
+          duration: '1.5 weeks',
+          resourceTitle: 'Ahrefs SEO Beginner Guide',
+          resourceUrl: 'https://ahrefs.com/seo',
+        },
+        {
+          title: 'Funnel Analytics & Conversion Tracking',
+          description: 'Track sign-up activation, retention cohorts, and drop-off points reliably.',
+          phase: 'Applied Skills',
+          duration: '1.5 weeks',
+          resourceTitle: 'Google Analytics Help',
+          resourceUrl: 'https://support.google.com/analytics',
+        },
+        {
+          title: 'Lifecycle Email & Product Launches',
+          description: 'Automate onboarding sequences, win-back campaigns, and release announcements.',
+          phase: 'Applied Skills',
+          duration: '1 week',
+          resourceTitle: 'HubSpot Academy',
+          resourceUrl: 'https://academy.hubspot.com',
+        },
+        {
+          title: 'Run & Document a 30-Day Growth Sprint',
+          description: 'Ship 4 measurable experiments and present ROI clearly to founders.',
+          phase: 'Career Ready',
+          duration: '1 week',
+          resourceTitle: 'Reforge Blog',
+          resourceUrl: 'https://www.reforge.com/blog',
+        },
+      ],
+    },
+    {
+      title: 'Fractional Finance & SaaS CFO Track',
+      description:
+        'Master startup unit economics, cash-flow forecasting, multi-currency remote payroll, and investor-ready financial reporting.',
+      sector: financePortal._id,
+      level: 'Advanced',
+      estimatedWeeks: 6,
+      accentColor: '#059669',
+      createdBy: priya._id,
+      steps: [
+        {
+          title: 'SaaS Unit Economics (MRR, Churn, LTV)',
+          description: 'Build clean monthly cohort retention, CAC payback, and net revenue retention models.',
+          phase: 'Foundations',
+          duration: '1.5 weeks',
+          resourceTitle: 'SaaS Metrics Guide',
+          resourceUrl: 'https://www.forentrepreneurs.com/saas-metrics-2/',
+        },
+        {
+          title: '12-Month Rolling Cash Flow Forecast',
+          description: 'Model base, conservative, and upside hiring plans with runway alerts.',
+          phase: 'Foundations',
+          duration: '1 week',
+          resourceTitle: 'Corporate Finance Institute',
+          resourceUrl: 'https://corporatefinanceinstitute.com',
+        },
+        {
+          title: 'Multi-Currency Payroll & Tax Compliance',
+          description: 'Handle international contractors, W-8BEN forms, FX risk, and EOR fee budgeting.',
+          phase: 'Applied Skills',
+          duration: '1.5 weeks',
+          resourceTitle: 'Stripe Billing Docs',
+          resourceUrl: 'https://docs.stripe.com/billing',
+        },
+        {
+          title: 'Board Deck & KPI Narrative',
+          description: 'Summarize burn multiple, variance drivers, and strategic recommendations clearly.',
+          phase: 'Career Ready',
+          duration: '2 weeks',
+          resourceTitle: 'Sequoia Writing a Business Plan',
+          resourceUrl: 'https://www.sequoiacap.com/article/writing-a-business-plan/',
+        },
+      ],
+    },
+    {
+      title: 'Remote Operations & Async Leadership',
+      description:
+        'Build calm, scalable remote operations using SOP playbooks, automation workflows, OKRs, and clear cross-timezone rituals.',
+      sector: opsPortal._id,
+      level: 'Beginner',
+      estimatedWeeks: 5,
+      accentColor: '#0284c7',
+      createdBy: admin._id,
+      steps: [
+        {
+          title: 'Async Communication & Writing Culture',
+          description: 'Replace unnecessary live standups with concise written decision logs.',
+          phase: 'Foundations',
+          duration: '1 week',
+          resourceTitle: 'GitLab Remote Handbook',
+          resourceUrl: 'https://handbook.gitlab.com/handbook/company/culture/all-remote/',
+        },
+        {
+          title: 'SOP Libraries & Knowledge Bases',
+          description: 'Document repeatable onboarding, QA, and client delivery checklists in Notion.',
+          phase: 'Foundations',
+          duration: '1 week',
+          resourceTitle: 'Notion Guides',
+          resourceUrl: 'https://www.notion.so/help/guides',
+        },
+        {
+          title: 'No-Code Automation Workflows',
+          description: 'Automate intake forms, status pings, and CRM-to-docs syncs with Zapier or Make.',
+          phase: 'Applied Skills',
+          duration: '1.5 weeks',
+          resourceTitle: 'Zapier Learn',
+          resourceUrl: 'https://zapier.com/learn/',
+        },
+        {
+          title: 'OKRs, Retros & Executive Rhythm',
+          description: 'Run quarterly planning cycles that keep distributed teams aligned on outcomes.',
+          phase: 'Career Ready',
+          duration: '1.5 weeks',
+          resourceTitle: 'What Matters OKR Guide',
+          resourceUrl: 'https://www.whatmatters.com',
+        },
+      ],
+    },
+  ];
+
+  const roadmaps = await Roadmap.insertMany(
+    roadmapsInput.map((r) => ({ ...r, slug: makeSlug(r.title) }))
+  );
+
+  // Sample realistic progress for Alex (FreeMember learning MERN) and Maya (ProMember)
+  const mernMap = roadmaps[0];
+  const designMap = roadmaps[1];
+  const opsMap = roadmaps[5];
+
+  await UserProgress.insertMany([
+    {
+      user: alex._id,
+      roadmap: mernMap._id,
+      completedSteps: [mernMap.steps[0]._id, mernMap.steps[1]._id],
+      notes: 'Review compound index ESR rule before starting the Socket.io module!',
+    },
+    {
+      user: maya._id,
+      roadmap: mernMap._id,
+      completedSteps: mernMap.steps.map((s) => s._id),
+      notes: 'Completed — great refresher on Stripe raw-body webhook signature checks.',
+    },
+    {
+      user: maya._id,
+      roadmap: designMap._id,
+      completedSteps: [designMap.steps[0]._id, designMap.steps[1]._id],
+      notes: 'Aligned Figma variables with our dark mode CSS custom overrides.',
+    },
+    {
+      user: alex._id,
+      roadmap: opsMap._id,
+      completedSteps: [opsMap.steps[0]._id],
+      notes: 'Adopted the async daily standup log template for my internship!',
+    },
+  ]);
+
+  // 9. Reputation Points, Badges & Achievements start empty (0 pts, 0 events).
+  // Points, badges, and weekly leaderboard rankings are earned ONLY from real user actions.
   console.log('\nSeed complete!');
-  console.log(`Seeded ${portals.length} Sector Portals, ${tribes.length} Tribes, ${posts.length} Posts, 12 Sector Projects.`);
+  console.log(
+    `Seeded ${portals.length} Sector Portals, ${tribes.length} Tribes, ${posts.length} Posts, 12 Sector Projects, ${roadmaps.length} Roadmaps (reputation starts at 0).`
+  );
   console.log('-------------------------------------------');
   console.log('Admin      : admin@nichelink.io / Admin@123');
   console.log('ProMember  : maya@nichelink.io  / Demo@123');

@@ -82,6 +82,21 @@ const userSchema = new mongoose.Schema(
         ref: 'Post',
       },
     ],
+    reputationPoints: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    badges: {
+      type: [String],
+      default: [],
+    },
+    contributionStats: {
+      postsCreated: { type: Number, default: 0 },
+      commentsCreated: { type: Number, default: 0 },
+      helpfulLikesReceived: { type: Number, default: 0 },
+      roadmapStepsDone: { type: Number, default: 0 },
+    },
   },
   { timestamps: true }
 );

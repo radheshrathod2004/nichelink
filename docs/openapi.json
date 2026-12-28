@@ -21,7 +21,10 @@
     { "name": "Health", "description": "Service status & feature flags" },
     { "name": "Auth", "description": "Registration, login, profile & member directory" },
     { "name": "Communities", "description": "Niche Tribes management & membership" },
-    { "name": "Posts", "description": "Rich-text discussion CRUD & image uploads" },
+    { "name": "Portals", "description": "12 all-sector remote work portals & live hub aggregation" },
+    { "name": "Roadmaps", "description": "Learning roadmaps, milestones & per-user progress tracking" },
+    { "name": "Reputation", "description": "Points, badges & weekly/all-time leaderboards" },
+    { "name": "Posts", "description": "Rich-text discussion CRUD, image uploads & saved bookmarks" },
     { "name": "Comments", "description": "Nested threaded comments" },
     { "name": "Messages", "description": "Direct messages & conversation history" },
     { "name": "Projects", "description": "Project Match / collaboration board" },
@@ -117,6 +120,7 @@
         "parameters": [
           { "name": "search", "in": "query", "schema": { "type": "string" } },
           { "name": "category", "in": "query", "schema": { "type": "string" } },
+          { "name": "sector", "in": "query", "schema": { "type": "string" } },
           { "name": "tier", "in": "query", "schema": { "type": "string", "enum": ["free", "pro"] } }
         ],
         "responses": { "200": { "description": "Tribes list" } }
@@ -178,6 +182,7 @@
           { "name": "community", "in": "query", "schema": { "type": "string" } },
           { "name": "search", "in": "query", "schema": { "type": "string" } },
           { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["newest", "popular"] } },
+          { "name": "joinedOnly", "in": "query", "schema": { "type": "boolean" } },
           { "name": "page", "in": "query", "schema": { "type": "integer" } },
           { "name": "limit", "in": "query", "schema": { "type": "integer" } }
         ],
@@ -188,6 +193,14 @@
         "summary": "Create rich-text post with optional cover image (Pro/Admin)",
         "security": [{ "bearerAuth": [] }],
         "responses": { "201": { "description": "Post created" }, "403": { "description": "PRO_REQUIRED" } }
+      }
+    },
+    "/posts/saved/me": {
+      "get": {
+        "tags": ["Posts"],
+        "summary": "List current user's bookmarked / saved posts",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Saved posts list" } }
       }
     },
     "/posts/upload-image": {
@@ -227,6 +240,15 @@
         "security": [{ "bearerAuth": [] }],
         "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
         "responses": { "200": { "description": "Updated like count" } }
+      }
+    },
+    "/posts/{id}/save": {
+      "post": {
+        "tags": ["Posts"],
+        "summary": "Toggle bookmark / saved status on a post",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Updated bookmark status" }, "403": { "description": "PRO_REQUIRED for Pro Tribe post" } }
       }
     },
     "/comments/post/{postId}": {
@@ -307,7 +329,13 @@
     "/projects": {
       "get": {
         "tags": ["Projects"],
-        "summary": "List collaboration / Project Match listings",
+        "summary": "List collaboration / Project Match listings across sectors",
+        "parameters": [
+          { "name": "category", "in": "query", "schema": { "type": "string" } },
+          { "name": "sector", "in": "query", "schema": { "type": "string" } },
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["open", "closed"] } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
+        ],
         "responses": { "200": { "description": "Project listings" } }
       },
       "post": {
@@ -404,6 +432,120 @@
         "security": [{ "bearerAuth": [] }],
         "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
         "responses": { "200": { "description": "Updated user" } }
+      }
+    },
+    "/portals": {
+      "get": {
+        "tags": ["Portals"],
+        "summary": "List all 12 remote work Sector Portals with live counts",
+        "parameters": [
+          { "name": "group", "in": "query", "schema": { "type": "string" } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Sector portals list" } }
+      },
+      "post": {
+        "tags": ["Portals"],
+        "summary": "Create a new Sector Portal (Admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "201": { "description": "Sector portal created" }, "403": { "description": "Admin required" } }
+      }
+    },
+    "/portals/{idOrSlug}": {
+      "get": {
+        "tags": ["Portals"],
+        "summary": "Fetch full working Sector Portal hub (Tribes, Posts, Projects, Members)",
+        "parameters": [{ "name": "idOrSlug", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Sector portal hub data" }, "404": { "description": "Not found" } }
+      }
+    },
+    "/portals/{id}": {
+      "delete": {
+        "tags": ["Portals"],
+        "summary": "Delete a Sector Portal and unlink references (Admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Sector portal deleted" } }
+      }
+    },
+    "/roadmaps": {
+      "get": {
+        "tags": ["Roadmaps"],
+        "summary": "List learning roadmaps with user progress & KPI summary",
+        "parameters": [
+          { "name": "sector", "in": "query", "schema": { "type": "string" } },
+          { "name": "level", "in": "query", "schema": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced"] } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Roadmaps list with summary" } }
+      },
+      "post": {
+        "tags": ["Roadmaps"],
+        "summary": "Create a new learning roadmap (Admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "201": { "description": "Roadmap created" } }
+      }
+    },
+    "/roadmaps/{idOrSlug}": {
+      "get": {
+        "tags": ["Roadmaps"],
+        "summary": "Get roadmap details, completed steps, notes & nextStep",
+        "parameters": [{ "name": "idOrSlug", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Roadmap detail" } }
+      }
+    },
+    "/roadmaps/{id}/toggle-step": {
+      "post": {
+        "tags": ["Roadmaps"],
+        "summary": "Toggle completion of a milestone step",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Updated progress stats" } }
+      }
+    },
+    "/roadmaps/{id}/notes": {
+      "put": {
+        "tags": ["Roadmaps"],
+        "summary": "Save personal study notes for a roadmap",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Saved notes" } }
+      }
+    },
+    "/roadmaps/{id}/reset": {
+      "post": {
+        "tags": ["Roadmaps"],
+        "summary": "Reset step progress for a roadmap",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Progress reset" } }
+      }
+    },
+    "/roadmaps/{id}": {
+      "delete": {
+        "tags": ["Roadmaps"],
+        "summary": "Delete a roadmap and its progress records (Admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Roadmap deleted" } }
+      }
+    },
+    "/reputation/leaderboard": {
+      "get": {
+        "tags": ["Reputation"],
+        "summary": "Get weekly or all-time contributor leaderboard with badges & point rules",
+        "parameters": [
+          { "name": "period", "in": "query", "schema": { "type": "string", "enum": ["weekly", "alltime"] } }
+        ],
+        "responses": { "200": { "description": "Ranked leaderboard" } }
+      }
+    },
+    "/reputation/me": {
+      "get": {
+        "tags": ["Reputation"],
+        "summary": "Get current user's reputation score, badges & recent event history",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "User reputation breakdown" } }
       }
     }
   }

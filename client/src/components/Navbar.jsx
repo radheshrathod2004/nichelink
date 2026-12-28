@@ -14,6 +14,8 @@ import {
   LayoutGrid,
   Sun,
   Moon,
+  Map as MapIcon,
+  Trophy,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
@@ -72,6 +74,14 @@ export default function Navbar() {
             <NavLink to="/projects" className={navLinkClass}>
               <Briefcase className="w-4 h-4" />
               Projects
+            </NavLink>
+            <NavLink to="/roadmaps" className={navLinkClass}>
+              <MapIcon className="w-4 h-4" />
+              Roadmaps
+            </NavLink>
+            <NavLink to="/leaderboard" className={navLinkClass}>
+              <Trophy className="w-4 h-4" />
+              Leaderboard
             </NavLink>
             {isAuthenticated && (
               <NavLink to="/messages" className={navLinkClass}>
@@ -222,6 +232,12 @@ export default function Navbar() {
           </NavLink>
           <NavLink to="/projects" onClick={() => setMobileOpen(false)} className={navLinkClass}>
             <Briefcase className="w-4 h-4" /> Projects
+          </NavLink>
+          <NavLink to="/roadmaps" onClick={() => setMobileOpen(false)} className={navLinkClass}>
+            <MapIcon className="w-4 h-4" /> Roadmaps
+          </NavLink>
+          <NavLink to="/leaderboard" onClick={() => setMobileOpen(false)} className={navLinkClass}>
+            <Trophy className="w-4 h-4" /> Leaderboard
           </NavLink>
           {isAuthenticated ? (
             <>
